@@ -27,9 +27,11 @@ for product in Reef.app Reef.saver; do
 </dict></plist>
 PLIST
   plutil -lint "$dir/Info.plist"
-  xcrun clang -fobjc-arc -fmodules -mmacosx-version-min=13.0 \
+  xcrun clang -arch x86_64 -arch arm64 -fobjc-arc -fmodules -mmacosx-version-min=13.0 \
     -framework Cocoa -framework WebKit -framework ScreenSaver \
     ${flags[@]:+"${flags[@]}"} macos/"$target".m -o "$dir/MacOS/Reef"
+  xcrun lipo -verify_arch arm64 x86_64 "$dir/MacOS/Reef"
+  xcrun lipo -info "$dir/MacOS/Reef"
   codesign --force --sign - "$out/$product"
   codesign --verify --strict "$out/$product"
 done
