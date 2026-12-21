@@ -1,7 +1,7 @@
 name: Package and verify Aquarium
 on:
   push:
-    branches: [main, release/1.0.0]
+    branches: [main, release/1.0.1]
     paths:
       - 'RELEASE.md'
       - '.github/workflows/release.yml'
@@ -26,7 +26,11 @@ jobs:
       - name: Test the packaged SCR preview twice
         shell: pwsh
         run: |
-          Expand-Archive -LiteralPath 'dist/BarracudaBitsAquarium-1.0.0-x64.zip' -DestinationPath '.build/unpacked'
+          Expand-Archive -LiteralPath 'dist/BarracudaBitsAquarium-1.0.1-x64.zip' -DestinationPath '.build/unpacked'
+          foreach ($script in 'aquarium-models.js','aquarium-reef.js') {
+            $source = (Get-FileHash "web/js/$script").Hash
+            if ((Get-FileHash ".build/unpacked/web/js/$script").Hash -ne $source) { throw "Packaged script differs: $script" }
+          }
           $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
           & $compiler /nologo /target:exe /platform:x64 /win32manifest:native\app.manifest /out:.build\PreviewTest.exe tests\Preview.cs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -40,7 +44,7 @@ jobs:
           path: dist/
   publish:
     needs: [windows, linux]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish Aquarium 1.0.0 for Windows and Linux')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish Aquarium 1.0.1 for Windows and Linux')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -56,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           for platform in windows linux; do
-            tag="$platform-v1.0.0"
+            tag="$platform-v1.0.1"
             folder="downloads/$platform-downloads"
             (cd "$folder" && sha256sum -c SHA256SUMS.txt)
             notes=RELEASE.md
@@ -68,6 +72,6 @@ jobs:
               (cd "$verify" && sha256sum -c SHA256SUMS.txt)
               cmp "$folder/SHA256SUMS.txt" "$verify/SHA256SUMS.txt"
             else
-              gh release create "$tag" "$folder"/* --target "$GITHUB_SHA" --title "Aquarium 1.0.0 for ${platform^}" --notes-file "$notes"
+              gh release create "$tag" "$folder"/* --target "$GITHUB_SHA" --title "Aquarium 1.0.1 for ${platform^}" --notes-file "$notes"
             fi
           done

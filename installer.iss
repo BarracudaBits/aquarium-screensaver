@@ -1,10 +1,10 @@
 [Setup]
 AppId=BarracudaBits.Aquarium
 AppName=Barracuda Bits Aquarium
-AppVersion=1.0.0
+AppVersion=1.0.1
 AppPublisher=Barracuda Bits
 AppPublisherURL=https://barracudabits.de/aquarium
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.0.1.0
 DefaultDirName={autopf}\Barracuda Bits\Aquarium
 DisableDirPage=yes
 UsePreviousAppDir=no
@@ -16,7 +16,7 @@ MinVersion=10.0.19041
 UninstallDisplayIcon={app}\BarracudaBitsAquarium.exe
 SetupIconFile=native\Aquarium.ico
 OutputDir=dist
-OutputBaseFilename=BarracudaBitsAquarium-Setup-1.0.0-x64
+OutputBaseFilename=BarracudaBitsAquarium-Setup-1.0.1-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

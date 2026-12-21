@@ -34,6 +34,9 @@ jobs:
           (cd dist && sha256sum -c SHA256SUMS.txt)
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ./dist/*.deb weston xvfb xauth xscreensaver imagemagick desktop-file-utils
+          for script in aquarium-models.js aquarium-reef.js; do
+            cmp "web/js/$script" "/usr/share/barracuda-aquarium/web/js/$script"
+          done
           desktop-file-validate /usr/share/applications/barracuda-aquarium.desktop
           /usr/bin/python3 -m py_compile linux/reef.py
       - run: |

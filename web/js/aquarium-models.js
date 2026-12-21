@@ -338,6 +338,14 @@ const aquariumModels=(()=>{
     const sw=sin(phase),cw=cos(phase),pulse=(1+sw)*.5;
     const fish=(id<17||id>=25)&&![3,4,6,11,12,13,14,16].includes(id), step=fish?flex(id,phase,drive,bend):0;
     const out=model.coords;
+    const hide=id===17?(a.hide||0):0;
+    const folded=clamp(hide/.72);
+    const legAngle=1.12*folded*folded*(3-2*folded);
+    const legCos=cos(legAngle),legSin=sin(legAngle);
+    const armAngle=.54*clamp(hide/.38);
+    const armCos=cos(armAngle),armSin=sin(armAngle);
+    const retreat=clamp(hide/.92);
+    const travel=retreat*retreat*(3-2*retreat);
     let k=0;
     for(const v of model.vertices){
       let x=v[0],y=v[1],z=v[2];
@@ -346,7 +354,7 @@ const aquariumModels=(()=>{
         const lift=clamp((y+1)/13),t=phase*2+joint*pi+(z>0?pi:0);
         x+=lift*2.7*sin(t);y-=lift*2.2*max(0,cos(t));
       }
-      if(joint===24)y+=sin(phase+z*.12)*1.4;
+      if(joint===24||joint===34)y+=sin(phase+z*.12)*1.4;
       if(joint===25)y+=.64*sin(phase+x*.14+z*.08);
       if(joint===26)y+=sin(phase+z*.04)*clamp((x-14)/27)*4;
       if(joint===27)y+=clamp((x-12)/17)*(1+sw);
@@ -362,8 +370,28 @@ const aquariumModels=(()=>{
       if(joint===32)z+=clamp((-y-14)/15)*sin(x*.095+phase*.6)*4;
       if(joint===29)z+=sin(phase*5)*clamp((-x-6)/8)*3;
       if(id===21)y+=clamp((-x+14)/46)*sin(.13*x+phase)*3;
-      if(id===17&&joint!==0){
-        const hide=a.hide||0;x-=hide*15;y-=hide*6;
+      if(hide>0&&joint!==0){
+        // Swing each walking leg around its attachment on the thorax.
+        // Keep the carapace, eyes and pincers at their modelled sizes.
+        if(joint>=20&&joint<=22){
+          const side=Math.sign(z),hipX=12-(joint-20)*5,hipZ=side*5.85;
+          const dx=x-hipX,dz=z-hipZ;
+          x=hipX+dx*legCos+side*dz*legSin;
+          z=hipZ+dz*legCos-side*dx*legSin;
+        }else if(joint===34){
+          const side=Math.sign(z),hipZ=side*7.28,dx=x-7,dz=z-hipZ;
+          x=7+dx*armCos+side*dz*armSin;
+          z=hipZ+dz*armCos-side*dx*armSin;
+        }
+        x-=40*travel;y-=4*travel;
+        // Confine only the hidden geometry behind the lip to the shell
+        // interior, so it cannot reappear through the sides or pointed end.
+        if(x<6&&travel>0){
+          const inset=clamp((6-x)/7)*clamp(travel*3);
+          const dy=y+4,r=Math.hypot(dy,z);
+          if(r>9){const limit=1-inset*(1-9/r);y=dy*limit-4;z*=limit}
+          x=max(x,-5);
+        }
       }
       if(joint===1){
         // Keep both roots of the butterflyfish's pectoral fins inside its
@@ -510,7 +538,9 @@ const aquariumModels=(()=>{
           const larger=new Float32Array((n+model.faces.length*21)*2);
           larger.set(packed);packed=larger;
         }
+        const insideShell=a.id===17&&a.hide>=.92;
         for(const f of model.faces){
+          if(insideShell&&model.vertices[f[0]][3]!==0)continue;
           const v=f[0]*3,b=f[1]*3,d=f[2]*3;
           const ax=p[b]-p[v],ay=p[b+1]-p[v+1],az=p[b+2]-p[v+2];
           const bx=p[d]-p[v],by=p[d+1]-p[v+1],bz=p[d+2]-p[v+2];

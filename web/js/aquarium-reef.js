@@ -49,19 +49,19 @@ const aquariumReef=(()=>{
       eyes(shark?31:16,-.6,shark?4.65:3.3,shark?1.18:1.75,0xfce6ad);
     }else if(id===17||id===20){
       const hermit=id===17,body=hermit?0xf38147:0xcc5140;
-      oval(body,hermit?7:0,1,0,hermit?10:14,8,hermit?9:17);
+      oval(body,hermit?7:0,1,0,hermit?10:14,8,hermit?9:17,hermit?33:0);
       if(hermit){
-        hull([[-29,0,0,-12],[-20,8,8,-9],[-18,7,7,-8],[-12,14,13,-7],[-7,12,12,-7],[-3,15,15,-5],[6,11,12,-3],[7,0,0,-3]],(i,v)=>[1,4].includes(i)?0xffc478:v<0?0xc47856:0x874763,10);
+        hull([[-29,0,0,-12],[-20,8,8,-9],[-18,7,7,-8],[-12,14,13,-7],[-7,12,12,-7],[-3,15,15,-5],[6,11,12,-3],[6.5,8,9,-3],[-2,5,6,-5],[-3,0,0,-5]],(i,v)=>i>=7?0x503647:i===6?0xd89a70:[1,4].includes(i)?0xffc478:v<0?0xc47856:0x874763,10);
       }
       for(const d of [-1,1]){
         for(let i=0;i<(hermit?3:4);i++){
           const x=6-i*5+(hermit?6:0),z=(hermit?13:21)*d;
           cable([[x,3,z*.45],[x+3-i,-1,z],[x+4-i*4,12,z*1.25]],2.2,i%2?0xf78355:0xd85435,20+i);
         }
-        const z=13*d;
-        cable([[7,2,z*.56],[16,6,z*1.35],[19,0,z]],2.8,body,24);
-        oval(0xff8252,21,-1,z,5,4,3,24,6);
-        for(const v of [-1,1])cable([[22,-1,z],[27,-1+v*3,z],[30,-3+v*2,z]],1.8,cream,24);
+        const z=13*d,armJoint=hermit?34:24;
+        cable([[7,2,z*.56],[16,6,z*1.35],[19,0,z]],2.8,body,armJoint);
+        oval(0xff8252,21,-1,z,5,4,3,armJoint,6);
+        for(const v of [-1,1])cable([[22,-1,z],[27,-1+v*3,z],[30,-3+v*2,z]],1.8,cream,armJoint);
         cable([[10,0,d*5],[14,-9,d*6]],1.7,body,24);
         oval(ink,14,-10,d*6,2.4,2.6,2.5,24,6);
         oval(cream,15,-11,d*6.9,1,1,1,24,5);
@@ -105,21 +105,30 @@ const aquariumReef=(()=>{
   }
   function walk(a,group,now,dt,w,h,unit,flow){
     const t=now-a.entered,home=a.origin;
-    const nearby=group.some(b=>!b.floor&&b.scale>1.45&&Math.hypot((b.x-a.x)*w,(b.y-a.y)*h)<unit*132);
-    const hide=nearby||sin(t*.19+a.offset)>.92;
+    const alertRadius=a.id===17?78:132;
+    const nearby=group.some(b=>!b.floor&&b.scale>1.45&&Math.hypot((b.x-a.x)*w,(b.y-a.y)*h)<unit*alertRadius);
+    const hide=nearby||sin(t*.19+a.offset)>(a.id===17?.977:.92);
     a.hide+=(Number(hide)-a.hide)*(1-Math.exp(-dt*1.35));
     const k=unit*a.scale;
     a.behaviour=a.hide>.58&&[17,19,20,21].includes(a.id)?'hide':'explore';
-    a.phase+=dt*(a.id===18?.15:a.id===22?1.1:a.id===21?.7:2.6);
+    if(a.id!==17)a.phase+=dt*(a.id===18?.15:a.id===22?1.1:a.id===21?.7:2.6);
     const s=a.id===18?.009:.093,walk=sin(t*s+a.offset),dir=home<.5?1:-1;
     const offset=Math.min(.096,52*unit/w);
     a.x=home+offset*walk;
     a.y=a.base-11*k/h;
     if(a.id===17){
-      // The claws face +X. Use the derivative of the walking path on both ledges.
-      const look=cos(t*s+a.offset);
-      a.dir=look<0?-1:1;
-      a.yaw=PI/2-Math.atan(look*6);
+      // Round the ends of the ledge on a narrow oval. Face along its tangent
+      // and advance the leg cycle by distance travelled, including in turns.
+      const speed=(1-a.hide)**2;
+      const step=.215*speed*dt;
+      const path=(a.walkPath??a.offset)+step;
+      a.walkPath=path;
+      const dx=cos(path),dz=.30*sin(path);
+      a.x=home+offset*sin(path);
+      a.y-=cos(path)*offset*w*.30*.22/h;
+      a.dir=dx<0?-1:1;
+      a.yaw=Math.atan2(dz,dx);
+      a.phase+=step*offset*w*Math.hypot(dx,dz)/(4*k);
     }else if(a.id===18){
       a.y=a.base-3*k/h;a.yaw=t*.014;
     }else if(a.id===19){

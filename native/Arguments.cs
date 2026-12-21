@@ -5,9 +5,9 @@ using System.IO;
 [assembly: AssemblyTitle("Barracuda Bits Aquarium")]
 [assembly: AssemblyProduct("Barracuda Bits Aquarium")]
 [assembly: AssemblyCompany("Barracuda Bits")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyInformationalVersion("1.0.1")]
 
 internal class Arguments
 {
