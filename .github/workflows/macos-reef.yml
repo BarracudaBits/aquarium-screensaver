@@ -1,0 +1,27 @@
+name: macOS coral reef feasibility
+on:
+  push:
+    branches: [macos/reef-proof]
+    paths: ['macos/**', 'web/**', '.github/workflows/macos-reef.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reef:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the desktop app and screen saver
+        run: bash macos/build.sh
+      - name: Test the running desktop aquarium
+        run: build/macos/Reef.app/Contents/MacOS/Reef --test
+      - name: Load the saver bundle, preview, stop and restart
+        run: build/macos/Reef.app/Contents/MacOS/Reef --preview-test
+      - name: Keep rendered frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-reef-frames
+          path: build/macos/*.png
+          if-no-files-found: warn
