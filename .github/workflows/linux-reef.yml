@@ -1,0 +1,32 @@
+name: Linux coral reef feasibility
+on:
+  push:
+    branches: [linux/reef-proof]
+    paths: ['linux/**', 'web/**', '.github/workflows/linux-reef.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reef:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        session: [x11, wayland]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gir1.2-webkit2-4.1 gir1.2-gtk-3.0 python3-gi python3-xlib weston xvfb xauth xscreensaver imagemagick
+          /usr/bin/python3 -m py_compile linux/reef.py
+      - name: Run reef against display server
+        run: |
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          dbus-run-session -- xvfb-run -a bash linux/proof.sh ${{ matrix.session }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reef-linux-${{ matrix.session }}
+          path: build/linux
