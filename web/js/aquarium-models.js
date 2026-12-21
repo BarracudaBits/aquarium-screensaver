@@ -312,7 +312,14 @@ const aquariumModels=(()=>{
       const tall=id===5;
       fin(dark,tall?0xffcd6c:bright,[[-20,-height*.35,0],[tall?-29:-16,-height*(tall?1.91:1.28),0],[2,-height*1.11,0],[15,-height*.59,0]]);
       fin(dark,tall?0xffbd4e:base,[[-21,height*.4,0],[tall?-26:-17,height*(tall?1.86:1.24),0],[7,height*.84,0]]);
-      pairedFins(8,1,id===7?4:7,12,dark,id===1?0xffe456:bright);
+      if(id===8){
+        // The angler's rounded flank needs a short embedded base and a free blade.
+        for(const side of [-1,1])fin(0x653c88,0x9567b7,[
+          [9,2,9.3*side],[4,2.4,12.5*side],[-2,3.8,14.4*side],
+          [-7,6.8,15.2*side],[-7,9,15*side],[-3.4,10.2,14.5*side],
+          [2,8.4,12.8*side],[8,5.7,9.3*side]
+        ],1,.9);
+      }else pairedFins(8,1,id===7?4:7,12,dark,id===1?0xffe456:bright);
       eyes(19,-height*.23,id===8?8.3:id===7?3.5:5.7,id===8?4.25:id===7?2:3.26,id===8?0xffcf9a:white);
       if(id!==8)for(const d of [-1,1]){
         const w=id===7?2.45:3.9;
