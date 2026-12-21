@@ -2,7 +2,7 @@ name: macOS coral reef feasibility
 on:
   push:
     branches: [macos/reef-proof]
-    paths: ['macos/**', 'web/**', '.github/workflows/macos-reef.yml']
+    paths: ['macos/*.m', 'macos/*.h', 'macos/build.sh', 'web/**', '.github/workflows/macos-reef.yml']
   workflow_dispatch:
 permissions:
   contents: read

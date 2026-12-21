@@ -60,7 +60,28 @@ func press(_ names: [String], attempts: Int) -> Bool {
 }
 guard press(["Screen Saver…","Screen Saver...","Screen Saver"],attempts:18) else { fail("Screen Saver control unavailable") }
 _ = press(["Custom"],attempts:5)
+func scrollChooser(to fraction: Double) {
+    let nodes=elements(app)
+    let container=nodes.first { (attribute($0,kAXRoleAttribute) as? String)=="AXSheet" }
+    let scrollbars=elements(container ?? app).filter {
+        (attribute($0,kAXRoleAttribute) as? String)=="AXScrollBar" &&
+        (attribute($0,kAXOrientationAttribute) as? String)=="AXVerticalOrientation"
+    }
+    for bar in scrollbars { _=AXUIElementSetAttributeValue(bar,kAXValueAttribute as CFString,NSNumber(value:fraction)) }
+    // Lazy thumbnail grids expose their tiles only when scrolled into view.
+    if let area=container ?? (attribute(app,kAXFocusedWindowAttribute) as! AXUIElement?),
+       let center=point(area) {
+        mouse(.mouseMoved,at:CGPoint(x:center.x+70,y:center.y+100))
+        for _ in 0..<8 {
+            CGEvent(scrollWheelEvent2Source:nil,units:.line,wheelCount:1,wheel1:fraction==1 ? -15 : 15,wheel2:0,wheel3:0)?.post(tap:.cghidEventTap)
+            Thread.sleep(forTimeInterval:0.1)
+        }
+    }
+    Thread.sleep(forTimeInterval:1)
+}
+scrollChooser(to:1)
 _ = press(["Show All: Other"],attempts:2)
+scrollChooser(to:1)
 func moveToPreview() {
     for node in elements(app) where labels(node).contains(where: { $0.contains("SelectedScreenSaver") || $0 == "Barracuda Bits Reef" || $0 == "Reef" }) {
         if let center=point(node), center.y<400 { mouse(.mouseMoved,at:center);Thread.sleep(forTimeInterval:0.5);return }
@@ -70,5 +91,6 @@ func dumpControls() {
     print(elements(app).flatMap(labels).filter{ !$0.isEmpty }.prefix(650).joined(separator:" | "))
 }
 guard press(["Reef","Barracuda Bits Reef","Reef;","Barracuda Bits Reef;"],attempts:8) else { dumpControls();fail("Installed reef unavailable in chooser") }
+scrollChooser(to:0)
 moveToPreview()
 guard press(["Preview","Preview Screen Saver"],attempts:6) else { dumpControls();fail("Preview control unavailable for the selected reef") }
