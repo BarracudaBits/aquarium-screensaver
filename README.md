@@ -1,7 +1,13 @@
 ![Barracuda Bits Aquarium — animated screensaver and interactive desktop aquarium](docs/banner.png)
 
 <p align="center">
-  <strong>Windows &amp; Linux &nbsp; ◆ &nbsp; English &amp; German &nbsp; ◆ &nbsp; Runs offline</strong><br><br>
+  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases"><img alt="Release v1.0.0" src="https://img.shields.io/badge/release-v1.0.0-087e87?style=flat-square"></a>
+  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/tag/windows-v1.0.0"><img alt="Windows 10 and 11, x64 release" src="https://img.shields.io/badge/Windows_10_%2F_11-x64-1675bf?style=flat-square"></a>
+  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/tag/linux-v1.0.0"><img alt="Linux DEB release" src="https://img.shields.io/badge/Linux-DEB-1675bf?style=flat-square"></a>
+  <img alt="English and German" src="https://img.shields.io/badge/Language-EN_%2F_DE-486581?style=flat-square">
+  <a href="LICENSE"><img alt="Code license: MIT" src="https://img.shields.io/badge/Code_license-MIT-087e87?style=flat-square"></a>
+</p>
+<p align="center">
   <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/tag/windows-v1.0.0">Download for Windows</a> &nbsp; · &nbsp;
   <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/tag/linux-v1.0.0">Download for Linux</a><br><br>
   <a href="https://barracudabits.de/aquarium">Try the web aquarium</a> &nbsp; · &nbsp;
