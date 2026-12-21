@@ -65,11 +65,23 @@ const aquariumModels=(()=>{
     }
     // Two ridges on opposite sides give a fin volume even when seen edge-on.
     function fin(color,light,pts,joint=0,width=.6){
+      const start=vertices.length;
       const ids=pts.map(p=>point(...p,joint));
       const mid=[0,1,2].map(axis=>pts.reduce((a,p)=>a+p[axis],0)/pts.length);
+      // Measure thickness across the fin, including horizontal flukes.
+      const normal=[0,0,0];
+      for(let i=0;i<pts.length;i++){
+        const [x,y,z]=pts[i], [u,v,w]=pts[(i+1)%pts.length];
+        normal[0]+=(y-v)*(z+w);normal[1]+=(z-w)*(x+u);normal[2]+=(x-u)*(y+v);
+      }
+      const length=Math.hypot(...normal)||1;
       for(const side of [-1,1]){
-        const center=point(mid[0],mid[1],mid[2]+side*width,joint);
+        const center=point(...mid.map((v,i)=>v+normal[i]/length*side*width),joint);
         ids.forEach((v,i)=>tri(v,ids[(i+1)%ids.length],center,i<2?light:color));
+      }
+      if(joint===1){
+        const root=Math.abs(pts[0][2]),span=Math.max(...pts.map(p=>abs(p[2])))-root;
+        for(let i=start;i<vertices.length;i++)vertices[i][4]=span>0?clamp((abs(vertices[i][2])-root)/span):0;
       }
     }
     function cable(path,radius,color,joint){
@@ -192,21 +204,31 @@ const aquariumModels=(()=>{
       }
     }else if(id===10){
       // Broad flattened head, five gill slits, spotted back and asymmetric tail.
-      hull([[-46,0,0],[-41,3,3],[-32,5,4],[-20,8,7],[-8,10,9],[7,11,11],[24,10,12],[35,8,13],[42,5,10],[44,0,0]],
+      const sections=[[-46,0,0],[-41,3,3],[-32,5,4],[-20,8,7],[-8,10,9],[7,11,11],[24,10,12],[35,8,13],[42,5,10],[44,0,0]];
+      hull(sections,
         (i,v)=>v>.42?0xc1e1dc:v>0?0x4e91a4:0x295a7b);
+      // Interpolate on the same sixteen-sided skin as the hull, including its
+      // flat facets. A marking should break the surface only by its own thickness.
+      const skin=(x,angle,side)=>{
+        const i=sections.findIndex(r=>r[0]>=x);
+        const [a,b]=[sections[i-1],sections[i]],t=(x-a[0])/(b[0]-a[0]);
+        const h=a[1]+(b[1]-a[1])*t,d=a[2]+(b[2]-a[2])*t;
+        const sector=tau/16,lo=Math.floor(angle/sector)*sector,u=(angle-lo)/sector;
+        return [x,-h*((1-u)*cos(lo)+u*cos(lo+sector)),side*d*((1-u)*sin(lo)+u*sin(lo+sector))];
+      };
       fin(0x316481,0x4688a3,[[-23,-6,0],[-22,-13,0],[-18,-20,0],[-5,-8,0]]);
       fin(0x326787,0x4c879e,[[-42,2,0],[-57,-21,0],[-55,-12,0],[-49,1,0],[-55,13,0],[-40,3,0]]);
       for(const d of [-1,1]){
         fin(0x2d6484,0x5395a2,[[14,3,8*d],[-12,9,25*d],[-5,9,13*d],[2,5,7*d]],1);
-        for(let i=0;i<5;i++)cable([[10+i*2,-4,d*10.8],[9+i*2,1,d*11.7],[10+i*2,4,d*10.8]],.45,ink);
+        for(let i=0;i<5;i++)cable([skin(10+i*2,1.18,d),skin(9+i*2,1.66,d),skin(10+i*2,1.96,d)],.45,ink);
         for(let i=0;i<12;i++){
-          const x=-29+5.25*i,r=i<4?5+1.23*i:10.35;
+          const x=-29+5.25*i;
           for(let k=0;k<3;k++){
             const angle=.29+k*.55;
-            oval(0xa6e6e1,x+1.5*(k%2),-Math.min(r,10)*cos(angle),d*(r+Math.max(0,x)*.073)*sin(angle),1,.8,.85,0,5);
+            oval(0xa6e6e1,...skin(x+1.5*(k%2),angle,d),1,.8,.85,0,5);
           }
         }
-        cable([[37,2,12*d],[41,2,10*d],[43,2,6*d],[44,2,0]],.66,ink);
+        cable([skin(37,1.86,d),skin(40,1.98,d),skin(42,2.1,d),skin(43.6,2.25,d)],.66,ink);
       }
       eyes(36,-1,12.5,1.35,0xf6da85);
     }else if(id===11||id===14){
@@ -219,7 +241,8 @@ const aquariumModels=(()=>{
       oval(skin,4,0,0,12,10,11);
       eyes(9,-2,9,3.8,0xffd88b);
       for(let j=0;j<(squid?10:8);j++){
-        const a=tau*j/8,path=[];
+        // The two long feeding tentacles emerge between the arm pairs.
+        const a=tau*(j<8?j:j===8?1.5:6.5)/8,path=[];
         for(let k=0;k<=14;k++){
           const u=k/14,r=6+u*18;
           path.push(squid?[9+u*(j>7?66:34),cos(a)*r*.58+4*sin(6*u+a)*u,sin(a)*r*.66]:
@@ -394,9 +417,7 @@ const aquariumModels=(()=>{
         }
       }
       if(joint===1){
-        // Keep both roots of the butterflyfish's pectoral fins inside its
-        // narrow body throughout the stroke. Only the free ends sweep out.
-        const u=id===2?clamp((abs(z)-7)/7):clamp((abs(z)-4)/10);
+        const u=v[4];
         y+=u*sw*2.9;
         z+=Math.sign(z)*u*cw*2.7;
       }

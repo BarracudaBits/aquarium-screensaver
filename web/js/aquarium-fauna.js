@@ -254,7 +254,8 @@ const aquariumFauna=(()=>{
     }else if(id===29){
       for(let i=0;i<10;i++){
         const x=12-3*i;
-        fin(0xb53829,white,[[x,-6,0],[x-8,-29+Math.abs(i-4)*2,0],[x-3,-8,0]],32);
+        const root=-.6*h*Math.sin(Math.PI*(x+19)/42)**.72;
+        fin(0xb53829,white,[[x,root,0],[x-8,-29+Math.abs(i-4)*2,0],[x-3,root*.8,0]],32);
       }
       for(const d of [-1,1])for(let i=0;i<7;i++){
         const y=-14+i*5;
@@ -262,7 +263,7 @@ const aquariumFauna=(()=>{
       }
     }else if(id===32){
       for(let i=0;i<3;i++){const x=9-i*10;fin(back,side,[[x,-6,0],[x-6,-13+i*2,0],[x-10,-4,0]])}
-      cable([[17,5,1],[18,10,1]],.75,white);
+      cable([[17,2,1],[17.4,6,1],[18,10,1]],.75,white);
     }else{
       const colour=id===46?0x476add:id===34||id===40?gold:back;
       fin(back,colour,[[-19,-3,0],[-15,-h-3,0],[4,-h-3,0],[12,-h*.7,0]]);
