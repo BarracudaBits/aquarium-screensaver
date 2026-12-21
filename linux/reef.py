@@ -10,6 +10,9 @@ from gi.repository import GLib, Gtk, WebKit2
 
 root = Path(__file__).resolve().parents[1] / "web"
 target = os.environ.get("XSCREENSAVER_WINDOW")
+for flag in ("-window-id", "--window-id"):
+    if flag in sys.argv:
+        target = sys.argv[sys.argv.index(flag) + 1]
 mode = "preview" if target else "desktop"
 manager = WebKit2.UserContentManager()
 settings = """try { localStorage.setItem('bb.windows.settings.v1',
@@ -58,8 +61,11 @@ if os.environ.get("REEF_TEST_DIR"):
         global first
         value = web.evaluate_javascript_finish(result).to_string()
         if value and first and value != first:
-            (Path(os.environ["REEF_TEST_DIR"]) / (mode + ".ok")).write_text(
-                f"Coral reef animated in {mode}, target {target}, {first} -> {value}\n")
+            directory = Path(os.environ["REEF_TEST_DIR"])
+            (directory / (mode + ".ok")).write_text(
+                f"Coral reef animated in {mode}, target {target}, {window.get_size()}, {first} -> {value}\n")
+            if target:
+                (directory / "target").write_text(target)
         elif value:
             first = value
     def sample():

@@ -32,4 +32,19 @@ xscreensaver-command -demo 1
 wait_for_frame preview || { tail -60 "$REEF_TEST_DIR/xscreensaver.log"; exit 1; }
 import -window root "$REEF_TEST_DIR/preview.png"
 xscreensaver-command -deactivate
+mkdir -p "$REEF_TEST_DIR/settings"
+export REEF_TEST_DIR="$REEF_TEST_DIR/settings"
+xscreensaver-settings >"$REEF_TEST_DIR/settings.log" 2>&1 &
+settings_pid=$!
+wait_for_frame preview || { cat "$REEF_TEST_DIR/settings.log"; exit 1; }
+# Read pixels back from the child area actually embedded in the settings window.
+target=$(cat "$REEF_TEST_DIR/target")
+import -window "$target" "$REEF_TEST_DIR/inline.png"
+sleep 1
+import -window "$target" "$REEF_TEST_DIR/inline-next.png"
+identify -format '%wx%h %k colors\n' "$REEF_TEST_DIR/inline.png"
+test "$(identify -format '%k' "$REEF_TEST_DIR/inline.png")" -gt 40
+test "$(identify -format '%w' "$REEF_TEST_DIR/inline.png")" -lt "$(xdpyinfo | awk '/dimensions:/ {split($2,d,"x");print d[1]}')"
+if cmp -s "$REEF_TEST_DIR/inline.png" "$REEF_TEST_DIR/inline-next.png"; then exit 1; fi
+kill "$settings_pid"
 xscreensaver-command -exit
