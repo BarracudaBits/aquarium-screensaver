@@ -64,7 +64,7 @@ function aquariumTour({el,all,t,habitats,label,reduce}){
       b.checked=!Array.isArray(prefs.spots)||prefs.spots.includes(i);
       restore(times[i],prefs.times?.[i],0);b.onchange=refresh;
     });
-    if(!spots.some(b=>b.checked))spots.forEach(b=>b.checked=true);
+    if(!spots.some(b=>b.checked))spots[0].checked=true;
     const sections=all('.tourSwitch button');
     for(const button of sections)button.onclick=()=>{
       for(const tab of sections){
@@ -83,7 +83,16 @@ function aquariumTour({el,all,t,habitats,label,reduce}){
       const config={spots:spots.filter(b=>b.checked).map(b=>+b.value),period:+el('.period').value,
         times:times.map(b=>+b.value),sleep:+el('.sleep').value};
       for(const k of flags)config[k]=!!el('.'+k)?.checked;
-      try{localStorage.setItem(key,JSON.stringify(config))}catch{}
+      const stored={...config};
+      if(habitats.length<aquariumWorld.habitats.length){
+        const hidden=aquariumWorld.christmasIndex;
+        if(!Array.isArray(prefs.spots)||prefs.spots.includes(hidden)){
+          stored.spots=config.spots.concat(hidden);
+          if(prefs.spots?.length===1&&config.spots.length===1&&config.spots[0]===0)stored.spots=[hidden];
+        }
+        stored.times=config.times.concat(prefs.times?.[hidden]||0);
+      }
+      try{localStorage.setItem(key,JSON.stringify(stored))}catch{}
       start(config);
     };
   }

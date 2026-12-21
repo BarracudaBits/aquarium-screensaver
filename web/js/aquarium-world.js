@@ -9,6 +9,27 @@ const aquariumWorld=(()=>{
     ['Seegraswiese','Seagrass meadow','kelp'],['Offener Ozean','Open ocean','ocean'],['Basaltriff','Basalt reef','reef'],
     ['Weihnachtsbucht','Christmas Cove','christmas']
   ];
+  // Christmas Cove is the last catalog entry. Saved photos and journal entries
+  // always use the full catalog, even when the habitat cannot be visited.
+  const christmasIndex=habitats.findIndex(habitat=>habitat[2]==='christmas');
+  const inChristmasSeason=month=>month===10||month===11;
+  const availableHabitats=habitats.slice();
+  function refreshSeason(){
+    const now=new Date();
+    const length=inChristmasSeason(now.getMonth())?habitats.length:christmasIndex;
+    if(availableHabitats.length!==length){
+      availableHabitats.splice(0,availableHabitats.length,...habitats.slice(0,length));
+      window.dispatchEvent(new Event('aquarium-season-change'));
+    }
+    clearTimeout(midnightTimer);
+    const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    midnightTimer=setTimeout(refreshSeason,midnight-now);
+  }
+  let midnightTimer;
+  refreshSeason();
+  window.addEventListener('pageshow',refreshSeason);
+  window.addEventListener('focus',refreshSeason);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSeason()});
   const waters=[
     ['#8ffff2','#19becc','#126998','#072d57','#03172f'],
     ['#e7ffd1','#49c3a2','#117878','#07425a','#031928'],
@@ -525,5 +546,5 @@ const aquariumWorld=(()=>{
     ["Im blauen Wasser der Bucht fällt zuerst die gelbe Silhouette auf. Von vorn wirkt der hohe Körper überraschend schmal.","The bright yellow silhouette stands out in the blue water. Turn it towards you to see how narrow its body is."],
     ['Beobachte den kleinen Schwarm über den Korallen.','Watch the little school above the corals.']
   ];
-  return {habitats,waters,layouts,scenery,species,names,notes,vents,ventColonies};
+  return {habitats,availableHabitats,christmasIndex,inChristmasSeason,waters,layouts,scenery,species,names,notes,vents,ventColonies};
 })();

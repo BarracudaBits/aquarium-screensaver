@@ -32,10 +32,11 @@
     evening:'M2 17h20M6 17a6 6 0 0 1 12 0M5 21h14M12 3v4M3 8l2 2M21 8l-2 2',
     night:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z'
   };
-  const {habitats,waters,layouts,species,names,notes}=aquariumWorld;
-  const habitatName=i=>t(...habitats[i]);
+  const {availableHabitats:habitats,waters,layouts,species,names,notes}=aquariumWorld;
+  const habitatName=i=>t(...aquariumWorld.habitats[i]);
   // Permanent inhabitants use their first layout as their field guide destination.
   const home=names.map((_,id)=>layouts.findIndex((group,i)=>group.some(([animal])=>animal===id)||aquariumReef.ledges[i]?.some(([animal])=>animal===id)));
+  const availableSpecies=id=>home[id]<habitats.length;
   const lighting=['auto','day','evening','night'];
   const storeKey='bb.aquarium.v1';
   const cross='<button class="round">'+symbol('close')+'</button>';
@@ -47,7 +48,7 @@
     if(p){
       for(const k of Object.keys(aquariumLife.surprises)){
         const f=p.finds?.[k];
-        if(Number.isFinite(f?.when)&&Number.isInteger(f.place)&&habitats[f.place])finds[k]=f;
+        if(Number.isFinite(f?.when)&&Number.isInteger(f.place)&&aquariumWorld.habitats[f.place])finds[k]=f;
       }
       if(habitats[p.place] && Number.isInteger(p.place))place=p.place;
       if(lighting[p.light] && Number.isInteger(p.light))light=p.light;
@@ -148,7 +149,7 @@
     el('.automatic').innerHTML=icon(signs[lighting[light]])+'<span>'+text+'</span>';
     label(el('.automatic'),t('Licht wechseln · ','Change light · ')+text);
     el('.where').innerHTML='<small>'+String(place+1).padStart(2,'0')+' / '+String(habitats.length).padStart(2,'0')+'</small><span>'+habitatName(place)+'</span>'+icon('M6 9h12M6 15h12');
-    el('.log span').textContent=seen.size+'/'+names.length;
+    el('.log span').textContent=[...seen].filter(availableSpecies).length+'/'+home.filter((_,id)=>availableSpecies(id)).length;
   }
   function hint(text,ms=5000){
     clearTimeout(noticeTimer);
@@ -168,6 +169,7 @@
     paint();
   }
   function change(index){
+    if(!Number.isInteger(index)||!habitats[index])return;
     closeSheet();
     if(index===place)return;
     place=index;seek=-1;dusk=null;
@@ -273,7 +275,7 @@
       const spots=habitats.filter((_,p)=>guests[id]?.places.includes(p)||layouts[p].some(row=>row[0]===id)||aquariumReef.ledges[p]?.some(row=>row[0]===id));
       const words=normalize([...n,species[id][0],...spots.flat()].join(' '));
       return {id,words,known:seen.has(id),local:belongsHere(id)};
-    });
+    }).filter(({id})=>availableSpecies(id));
     let count=1,items=[];
     function draw(){
       if(!grid.isConnected)return;
@@ -2238,6 +2240,23 @@
     if(!viewing)hint(t('Zum Füttern ins Wasser klicken · F11 für Vollbild','Click the water to feed · F11 for full screen'),6000);
     send('ready');
   }
+  window.addEventListener('aquarium-season-change',()=>{
+    if(!dialog.open){
+      if(!habitats[place])place=0;
+      return;
+    }
+    closeSheet();
+    if(saver && !viewing){
+      const eligible=saver.config.spots.filter(i=>habitats[i]);
+      saver.config.spots=eligible.length?eligible:[0];
+      saver.bag=[];
+      if(!habitats[saver.place])saver.place=0;
+      if(!habitats[place])change(saver.config.spots[0]);
+      saver.period=tour.duration(saver,place);
+    }
+    if(!habitats[place])change(0);
+    sync();
+  });
   document.addEventListener('visibilitychange',schedule);
   window.addEventListener('resize',fit);
   window.chrome?.webview?.addEventListener('message',e=>{

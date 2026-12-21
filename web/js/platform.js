@@ -17,7 +17,7 @@ const send=message=>(window.chrome?.webview || window.webkit?.messageHandlers?.a
 const keyName='bb.windows.settings.v1';
 const defaults={
   spots:aquariumWorld.habitats.map((_,i)=>i),times:aquariumWorld.habitats.map(()=>0),
-  period:180,seasonal:true,randomOrder:true,panView:!reduce.matches,light:0,
+  period:180,randomOrder:true,panView:!reduce.matches,light:0,
   density:1,events:1,guests:1,mute:true,water:35,music:35,effects:35,
   quality:'auto',resolution:0,fps:30,eco:false,monitors:'same'
 };
@@ -37,7 +37,7 @@ const automaticLight=()=>{
 };
 // A common wall clock keeps displays in sync even when a renderer drops frames.
 function itinerary(p,month,seed,index){
-  const list=p.spots.filter(i=>i!==12||!p.seasonal||month===11);
+  const list=p.spots.filter(i=>i!==aquariumWorld.christmasIndex||aquariumWorld.inChristmasSeason(month));
   if(!list.length)list.push(0);
   if(p.randomOrder&&p.period){
     for(let i=list.length-1;i>0;i--){
@@ -58,7 +58,10 @@ function itinerary(p,month,seed,index){
   };
 }
 const epoch=Number(query.get('start'))||Date.now();
-const atTime=itinerary(options,new Date(epoch).getMonth(),epoch,screenIndex);
+let atTime=itinerary(options,new Date().getMonth(),epoch,screenIndex);
+window.addEventListener('aquarium-season-change',()=>{
+  atTime=itinerary(options,new Date().getMonth(),epoch,screenIndex);
+});
 const firstPlace=atTime(0).place;
 if(viewing){
   for(const type of ['keydown','pointerdown','wheel','contextmenu']){

@@ -2,7 +2,11 @@
 if(modeName==='settings'){
   const host=$('#settings');
   const draft=structuredClone(options);
-  const names=aquariumWorld.habitats.map(pick);
+  const visibleSpots=()=>draft.spots.filter(i=>aquariumWorld.availableHabitats[i]);
+  function checkedSpots(){
+    const spots=visibleSpots();
+    return spots.length?spots:[0];
+  }
   const tabs=[t('Lebensräume','Habitats'),t('Unterwasserwelt','Marine life'),t('Ton','Audio'),t('Darstellung','Display')];
   let tab=0;
   const times=[1,3,5,10,15,30].map(n=>[n*60,n+' min']);
@@ -24,10 +28,10 @@ if(modeName==='settings'){
     const fallback=t('Standard','Default');
     return '<div class="summary"><label>'+t('Wechsel nach','Change every')+select('period',t('Wechsel nach','Change every'),[[0,t('Nie','Never')],...times])+'</label>'+
       '<span id="count"></span><button id="all">'+t('Alle','All')+'</button><button id="single">'+t('Nur erster Ort','First only')+'</button></div>'+
-      '<div class="tiles">'+names.map((name,i)=>
-        '<article><label><img alt="" src="scenes/scene-'+i+'.webp"><span>'+name+'</span>'+
-        '<input type="checkbox" data-spot="'+i+'" '+(draft.spots.includes(i)?'checked':'')+'></label>'+
-        select(i,t('Dauer für ','Duration for ')+name,[[0,fallback],...times])+'</article>').join('')+'</div>';
+      '<div class="tiles">'+aquariumWorld.availableHabitats.map((habitat,i)=>
+        '<article><label><img alt="" src="scenes/scene-'+i+'.webp"><span>'+pick(habitat)+'</span>'+
+        '<input type="checkbox" data-spot="'+i+'" '+(checkedSpots().includes(i)?'checked':'')+'></label>'+
+        select(i,t('Dauer für ','Duration for ')+pick(habitat),[[0,fallback],...times])+'</article>').join('')+'</div>';
   }
   function life(){
     return field('light',t('Lichtstimmung','Lighting'),[[0,t('Nach Ortszeit','Local time')],[1,t('Tag','Day')],[2,t('Abend','Dusk')],[3,t('Nacht','Night')]])+
@@ -35,9 +39,7 @@ if(modeName==='settings'){
       field('events',t('Naturereignisse','Natural events'),[[0,t('Aus','Off')],...levels])+
       field('guests',t('Seltene Gäste','Rare visitors'),[[0,t('Aus','Off')],...levels])+
       field('panView',t('Sanfte Kamerafahrt','Slow camera pan'))+
-      field('randomOrder',t('Zufällige Reihenfolge','Shuffle habitats'))+
-      field('seasonal',t('Weihnachtsbucht nur im Dezember','Christmas Cove in December only'),null,
-        t('Gilt bei ausgewählter Bucht. Ist sie der einzige Ort, erscheint sonst das Korallenriff.','When selected as the only habitat, the coral reef takes its place outside December.'));
+      field('randomOrder',t('Zufällige Reihenfolge','Shuffle habitats'));
   }
   function sound(){
     return field('mute',t('Stummschalten','Mute screensaver'),null,t('Die kleine Vorschau bleibt immer stumm.','The embedded preview is always silent.'))+
@@ -58,16 +60,17 @@ if(modeName==='settings'){
     '<footer><button id="reset">'+t('Zurücksetzen','Reset defaults')+'</button><button id="cancel">'+t('Abbrechen','Cancel')+'</button><button id="save">'+t('Speichern','Save')+'</button></footer>';
   const content=host.querySelector('section');
   function refresh(){
+    const count=checkedSpots().length,total=aquariumWorld.availableHabitats.length;
     if(!tab){
-      $('#count').textContent=draft.spots.length+' / '+names.length;
-      $('#all').disabled=draft.spots.length===names.length;
-      $('#single').disabled=draft.spots.length===1;
+      $('#count').textContent=count+' / '+total;
+      $('#all').disabled=count===total;
+      $('#single').disabled=count===1;
       for(const check of content.querySelectorAll('[data-spot]')){
-        check.disabled=check.checked&&draft.spots.length===1;
-        check.closest('article').querySelector('select').disabled=!check.checked||!draft.period||draft.spots.length===1;
+        check.disabled=check.checked&&count===1;
+        check.closest('article').querySelector('select').disabled=!check.checked||!draft.period||count===1;
       }
     }
-    if(tab===1)host.querySelector('[data-key=randomOrder]').disabled=!draft.period||draft.spots.length<2;
+    if(tab===1)host.querySelector('[data-key=randomOrder]').disabled=!draft.period||count<2;
     if(tab===2)for(const range of content.querySelectorAll('[type=range]'))range.disabled=draft.mute;
     if(tab===3)for(const sel of content.querySelectorAll('select:not([data-key=monitors])'))sel.disabled=draft.eco;
   }
@@ -79,7 +82,8 @@ if(modeName==='settings'){
   host.oninput=e=>{
     const ctrl=e.target,k=ctrl.dataset.key;
     if(ctrl.hasAttribute('data-spot')){
-      draft.spots=[...content.querySelectorAll('[data-spot]:checked')].map(c=>+c.dataset.spot);
+      const hidden=draft.spots.filter(i=>!aquariumWorld.availableHabitats[i]);
+      draft.spots=[...content.querySelectorAll('[data-spot]:checked')].map(c=>+c.dataset.spot).concat(hidden);
     }else if(Number.isInteger(+k))draft.times[+k]=+ctrl.value;
     else if(k in draft){
       draft[k]=ctrl.type==='checkbox'?ctrl.checked:typeof defaults[k]==='number'?+ctrl.value:ctrl.value;
@@ -91,8 +95,8 @@ if(modeName==='settings'){
     const btn=e.target.closest('button');
     if(!btn)return;
     if(btn.dataset.tab!==undefined)tab=+btn.dataset.tab;
-    else if(btn.id==='all')draft.spots=defaults.spots.slice();
-    else if(btn.id==='single')draft.spots=draft.spots.slice(0,1);
+    else if(btn.id==='all')draft.spots=defaults.spots.filter(i=>aquariumWorld.availableHabitats[i]||draft.spots.includes(i));
+    else if(btn.id==='single')draft.spots=checkedSpots().slice(0,1).concat(draft.spots.filter(i=>!aquariumWorld.availableHabitats[i]));
     else if(btn.id==='reset')Object.assign(draft,structuredClone(defaults));
     else if(btn.id==='cancel')return send('exit');
     else if(btn.id==='save'){
@@ -103,5 +107,6 @@ if(modeName==='settings'){
     draw();
   };
   document.addEventListener('keydown',e=>{if(e.key==='Escape')send('exit')});
+  window.addEventListener('aquarium-season-change',draw);
   draw();send('ready');
 }

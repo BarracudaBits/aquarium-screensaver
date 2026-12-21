@@ -13,6 +13,20 @@ const url=require('node:url').pathToFileURL('web/index.html').href;
     page.setDefaultTimeout(4500);
     const open=(mode,lang='en')=>page.goto(url+'?mode='+mode+'&lang='+lang);
     const click=selector=>page.locator(selector).click();
+    // The full habitat rendering pass below runs in season regardless of CI date.
+    for(const [date,available] of [['2026-10-31',false],['2026-11-01',true],
+      ['2026-12-31',true],['2027-01-01',false]]){
+      await page.clock.setFixedTime(new Date(date+'T12:00:00'));
+      await open('settings');
+      assert.equal(await page.locator('[data-spot="12"]').count(),+available);
+      await page.evaluate(()=>localStorage.setItem(keyName,JSON.stringify({...defaults,spots:[12],seasonal:false})));
+      for(const mode of ['saver','preview']){
+        await open(mode);
+        assert.equal(await page.locator('.where span').textContent(),available?'Christmas Cove':'Coral reef');
+      }
+    }
+    await page.evaluate(()=>localStorage.removeItem(keyName));
+    await page.clock.setFixedTime(new Date('2026-11-01T12:00:00'));
     for(const [lang,width] of [['de',524],['en',1024]]){
       await page.setViewportSize({width,height:720});
       await open('settings',lang);

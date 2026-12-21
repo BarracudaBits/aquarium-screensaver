@@ -104,7 +104,7 @@ Reopen `xscreensaver-settings`, select **Barracuda Bits Aquarium** and click **P
 
 ![Aquarium settings showing habitat thumbnails and individual durations](docs/settings.png)
 
-- **Habitats** — Choose the stops on your tour, set a default interval and give individual habitats extra time. Disable seasonal filtering to visit Christmas Cove year-round.
+- **Habitats** — Choose the stops on your tour, set a default interval and give individual habitats extra time. Christmas Cove is available from November 1 through December 31, according to the device’s local date. If it is the only selected stop, the coral reef takes its place outside the season.
 - **Marine life** — Choose a lighting preset or follow local time. Adjust passing schools, natural events and rare visitors. Enable slow camera motion or shuffle the route.
 - **Audio** — Mix water, music and sound effects. Windows previews stay silent and audio plays on the primary display only.
 - **Display** — Choose matching habitats or a staggered tour. The primary display sets the timing. Select a rendering limit and 15, 30 or 60 FPS. Energy saver caps rendering at 720p and 15 FPS.

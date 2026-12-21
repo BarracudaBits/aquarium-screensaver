@@ -20,7 +20,7 @@ def sample():
       const mode=new URLSearchParams(location.search).get('mode');
       if(mode==='settings'){
         const spots=[...document.querySelectorAll('input[data-spot]')];
-        if(spots.length!==13)return '';
+        if(spots.length!==(new Date().getMonth()>=10?13:12))return '';
         if(!document.querySelector('#single'))return '';
         document.querySelector('#single').click();
         document.querySelector('#save').click();
