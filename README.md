@@ -1,4 +1,4 @@
-![Barracuda Bits Aquarium — animated screensaver and interactive desktop aquarium](docs/banner.png)
+![Barracuda Bits Aquarium — animated screensaver and interactive desktop aquarium](docs/banner-rounded.svg)
 
 <p align="center">
   <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases"><img alt="Release v1.0.0" src="https://img.shields.io/badge/release-v1.0.0-087e87?style=flat-square"></a>
@@ -25,17 +25,41 @@ Follow a sea turtle through the kelp, watch a shoal cross open water or leave a 
 
 **Desktop Aquarium** opens in its own window. Click the water to feed the fish or select an animal to see its profile. Keep a field journal, take photographs and make a backup of your discoveries. The desktop app has its own sound mixer and an optional viewing tour.
 
-| Desktop Aquarium | Field guide |
-| --- | --- |
-| [![Desktop controls in English](docs/desktop.jpg)](docs/desktop.jpg) | [![Field guide with undiscovered species](docs/guide.jpg)](docs/guide.jpg) |
+<table width="100%">
+<tr>
+  <th width="50%" align="center">Desktop Aquarium</th>
+  <th width="50%" align="center">Field guide</th>
+</tr>
+<tr>
+  <td width="50%"><a href="docs/desktop.jpg"><img src="docs/desktop.jpg" width="100%" alt="Desktop controls in English"></a></td>
+  <td width="50%"><a href="docs/guide.jpg"><img src="docs/guide.jpg" width="100%" alt="Field guide with undiscovered species"></a></td>
+</tr>
+</table>
 
 ## From the surface to the deep
 
-| Kelp forest | Deep sea | Shipwreck |
-| :---: | :---: | :---: |
-| ![Sunlit kelp forest](docs/habitat-1.jpg) | ![Deep sea](docs/habitat-2.jpg) | ![Shipwreck](docs/habitat-3.jpg) |
-| **Sunken city** | **Arctic** | **Hydrothermal vents** |
-| ![Sunken city](docs/habitat-4.jpg) | ![Arctic](docs/habitat-5.jpg) | ![Fish swimming between glowing vent chimneys on the seafloor](docs/habitat-7.jpg) |
+<table width="100%">
+<tr>
+  <th width="33.3333%" align="center">Kelp forest</th>
+  <th width="33.3333%" align="center">Deep sea</th>
+  <th width="33.3333%" align="center">Ship&shy;wreck</th>
+</tr>
+<tr>
+  <td width="33.3333%"><a href="docs/habitat-1.jpg"><img src="docs/habitat-1.jpg" width="100%" alt="Sunlit kelp forest"></a></td>
+  <td width="33.3333%"><a href="docs/habitat-2.jpg"><img src="docs/habitat-2.jpg" width="100%" alt="Deep sea"></a></td>
+  <td width="33.3333%"><a href="docs/habitat-3.jpg"><img src="docs/habitat-3.jpg" width="100%" alt="Shipwreck"></a></td>
+</tr>
+<tr>
+  <th width="33.3333%" align="center">Sunken city</th>
+  <th width="33.3333%" align="center">Arctic</th>
+  <th width="33.3333%" align="center">Hydro&shy;thermal vents</th>
+</tr>
+<tr>
+  <td width="33.3333%"><a href="docs/habitat-4.jpg"><img src="docs/habitat-4.jpg" width="100%" alt="Sunken city"></a></td>
+  <td width="33.3333%"><a href="docs/habitat-5.jpg"><img src="docs/habitat-5.jpg" width="100%" alt="Arctic"></a></td>
+  <td width="33.3333%"><a href="docs/habitat-7.jpg"><img src="docs/habitat-7.jpg" width="100%" alt="Fish swimming between glowing vent chimneys on the seafloor"></a></td>
+</tr>
+</table>
 
 The tour also visits the [coral reef](docs/habitat-0.jpg), mangroves, an underwater cave, a seagrass meadow, the open ocean and a basalt reef.
 
