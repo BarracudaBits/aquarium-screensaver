@@ -25,12 +25,32 @@ func elements(_ node: AXUIElement, depth: Int = 0) -> [AXUIElement] {
 func labels(_ node: AXUIElement) -> [String] {
     [kAXTitleAttribute,kAXDescriptionAttribute,kAXValueAttribute,kAXIdentifierAttribute].compactMap { attribute(node,$0) as? String }
 }
+func point(_ node: AXUIElement) -> CGPoint? {
+    guard let pos=attribute(node,kAXPositionAttribute), let size=attribute(node,kAXSizeAttribute),
+          CFGetTypeID(pos)==AXValueGetTypeID(),CFGetTypeID(size)==AXValueGetTypeID() else { return nil }
+    var xy=CGPoint.zero
+    var wh=CGSize.zero
+    guard AXValueGetValue(pos as! AXValue,.cgPoint,&xy), AXValueGetValue(size as! AXValue,.cgSize,&wh),
+          wh.width>0,wh.height>0 else { return nil }
+    return CGPoint(x:xy.x+wh.width/2,y:xy.y+wh.height/2)
+}
+func mouse(_ kind: CGEventType, at location: CGPoint) {
+    CGEvent(mouseEventSource:nil,mouseType:kind,mouseCursorPosition:location,mouseButton:.left)?.post(tap:.cghidEventTap)
+}
 func press(_ names: [String], attempts: Int) -> Bool {
     for _ in 0..<attempts {
         for node in elements(app) where labels(node).contains(where: { value in names.contains(where: { value.caseInsensitiveCompare($0) == .orderedSame }) }) {
-            if AXUIElementPerformAction(node,kAXPressAction as CFString) == .success {
-                print("Pressed \(labels(node))")
+            let description=labels(node)
+            let result=AXUIElementPerformAction(node,kAXPressAction as CFString)
+            if result == .success {
+                print("Pressed \(description)")
                 Thread.sleep(forTimeInterval: 1.0)
+                return true
+            }
+            if let center=point(node), CGDisplayBounds(CGMainDisplayID()).contains(center) {
+                mouse(.mouseMoved,at:center);mouse(.leftMouseDown,at:center);mouse(.leftMouseUp,at:center)
+                print("Clicked \(description) at \(center)")
+                Thread.sleep(forTimeInterval:1.0)
                 return true
             }
         }
@@ -38,11 +58,17 @@ func press(_ names: [String], attempts: Int) -> Bool {
     }
     return false
 }
-_ = press(["Screen Saver…","Screen Saver...","Screen Saver"],attempts:2)
-_ = press(["Custom"],attempts:2)
-_ = press(["Other","Show All"],attempts:2)
-guard press(["Reef","Barracuda Bits Reef"],attempts:8),
-      press(["Preview"],attempts:5) else {
-    print(elements(app).flatMap(labels).prefix(350).joined(separator:" | "))
-    fail("Could not select the installed reef and press Preview in System Settings")
+guard press(["Screen Saver…","Screen Saver...","Screen Saver"],attempts:18) else { fail("Screen Saver control unavailable") }
+_ = press(["Custom"],attempts:5)
+_ = press(["Show All: Other"],attempts:2)
+func moveToPreview() {
+    for node in elements(app) where labels(node).contains(where: { $0.contains("SelectedScreenSaver") || $0 == "Barracuda Bits Reef" || $0 == "Reef" }) {
+        if let center=point(node), center.y<400 { mouse(.mouseMoved,at:center);Thread.sleep(forTimeInterval:0.5);return }
+    }
 }
+func dumpControls() {
+    print(elements(app).flatMap(labels).filter{ !$0.isEmpty }.prefix(650).joined(separator:" | "))
+}
+guard press(["Reef","Barracuda Bits Reef","Reef;","Barracuda Bits Reef;"],attempts:8) else { dumpControls();fail("Installed reef unavailable in chooser") }
+moveToPreview()
+guard press(["Preview","Preview Screen Saver"],attempts:6) else { dumpControls();fail("Preview control unavailable for the selected reef") }
