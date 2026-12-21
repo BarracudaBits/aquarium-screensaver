@@ -331,8 +331,18 @@ const aquariumWorld=(()=>{
     if(place>=9)return aquariumReef.landscape(g,f,place,w,h,rand,poly,dot,halo,mode);
     const U=Math.min(w/970,h/600);
     if(place===3){
+      // The bank follows the tilted keel. Its foot always reaches the seabed,
+      // including on tall screens where the ship is scaled to the viewport width.
+      const u=Math.min(w/810,h/600),cx=w*.47,cy=h*.735;
+      const keel=(x,y)=>[cx+u*(x*Math.cos(.128)+y*Math.sin(.128)),cy+u*(y*Math.cos(.128)-x*Math.sin(.128))];
+      const bank=[keel(-342,99),keel(-261,42),keel(-142,47),keel(-38,38),
+        keel(68,45),keel(171,35),keel(228,32),keel(292,70)];
+      const left=cx-439*u,right=cx+405*u;
+      poly(g,'#112e40',left,h,...bank.flat(),right,h);
+      poly(g,'#1c3c4b',...bank[0],...bank[1],...bank[2],...keel(-216,68));
+      poly(g,'#193848',...bank[4],...bank[5],...bank[6],...bank[7],...keel(203,63));
       g.save();g.translate(w*.47,h*.735);g.rotate(-.128);
-      const u=Math.min(w/810,h/600);g.scale(u,u);
+      g.scale(u,u);
       const dark='#11273e',rust='#955345',light='#dd8654';
       poly(g,dark,-348,-94,330,-94,274,15,212,51,-252,54);
       poly(g,'#623d45',-318,-57,302,-82,259,-3,-272,16);
@@ -362,15 +372,21 @@ const aquariumWorld=(()=>{
     if(place===4)sunkenCity(g,f,w,h,poly,halo,mode);
     if(place===8)grotto(g,f,w,h,rand,poly,dot,halo,mode);
     if(place===5){
+      const ice=mode==='night'
+        ? ['#456a87','#32526f','#263f5e','#7693ab','#90b9e126']
+        : mode==='evening'
+          ? ['#91b5cc','#587e9e','#456581','#d3cbd3','#ebc9cc58']
+          : ['#a4e7fc','#4e9fc9','#327baa','#edffff','#e1ffff99'];
+      const depth=Math.min(h,w*1.25);
       for(let i=0;i<14;i++){
-        const x=i*w/12-w*.08,y=(.09+rand()*.16)*h;
+        const x=i*w/12-w*.08,y=(.09+rand()*.16)*depth;
         const span=(.07+rand()*.125)*w;
-        poly(g,'#a4e7fc',x-span,0,x+span,0,x+span*.43,y*.75,x,y,x-span*.6,y*.48);
-        poly(g,'#4e9fc9',x-span,0,x,y,x-span*.6,y*.48);
-        poly(g,'#327baa',x,y,x+span*.3,0,x+span*.43,y*.75);
-        poly(g,'#edffff',x-span,0,x+span,0,x+span*.25,y*.23);
+        poly(g,ice[0],x-span,0,x+span,0,x+span*.43,y*.75,x,y,x-span*.6,y*.48);
+        poly(g,ice[1],x-span,0,x,y,x-span*.6,y*.48);
+        poly(g,ice[2],x,y,x+span*.3,0,x+span*.43,y*.75);
+        poly(g,ice[3],x-span,0,x+span,0,x+span*.25,y*.23);
       }
-      halo(g,w*.5,h*.09,h*.42,'#e1ffff99');
+      halo(g,w*.5,depth*.09,depth*.42,ice[4]);
     }
     if(place===6){
       for(const d of [-1,1]){

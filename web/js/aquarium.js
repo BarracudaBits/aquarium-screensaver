@@ -579,18 +579,25 @@
     }
   }
   function seabed(g,f,rand){
+    const water=layer();
+    water.drawImage(g.canvas,0,0,w,h);
     const ridge=(x,n)=>h*(.56+.112*n+.19*Math.sin(Math.PI*x)-.052*Math.cos(x*13+n*3)-.045*Math.sin(x*26-n));
     for(let n=0;n<3;n++){
-      const points=[0,h];
+      const face=new Path2D();
+      face.moveTo(0,h);
       for(let i=0;i<=36;i++){
         const x=i/36, y=ridge(x,n)+rand()*h*.04;
-        points.push(x*w,y);
+        face.lineTo(x*w,y);
         if((i<8||i>27)&&rand()>.55)coral(g,x*w,y+6,unit*(10+rand()*19),rand()-.5,4,'#0533514d',rand);
       }
-      polygon(g,['#10456852','#052d4b87','#041e36cf'][n],...points,w,h);
+      face.lineTo(w,h);face.closePath();
+      // Tint the original water for depth haze, hiding the previous ridge and its coral.
+      g.save();g.clip(face);
+      g.drawImage(water.canvas,0,0,w,h);
+      g.fillStyle=['#10456852','#082f4ea8','#041e36e5'][n];g.fillRect(0,0,w,h);
+      g.restore();
     }
-    // The translucent mountain ridges belong to the water in the far distance.
-    aquariumWorld.scenery(terrain,f,place,w,h,rand,polygon,dot,halo);
+    aquariumWorld.scenery(terrain,f,place,w,h,rand,polygon,dot,halo,mode);
     const bottom=x=>h*(.91-.17*(2*x-1)**4+.026*Math.sin(x*22));
     const shore=[0,h];
     for(let i=0;i<=45;i++){
@@ -2054,7 +2061,7 @@
     drawMeshes(distant);
     if(place===7)ventPlumes();
     c.drawImage(terrain.canvas,0,0,w,h);
-    if(dusk&&(place===4||place===8||place>=9)){
+    if(dusk&&(place===4||place===5||place===8||place>=9)){
       c.globalAlpha=dusk.weight;c.drawImage(dusk.terrain.canvas,0,0,w,h);
     }
     if(place===12)christmasCove.glow(c,w,h,time,nightLevel(),dot,halo,strength('festiveBloom'));
