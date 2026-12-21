@@ -17,7 +17,10 @@
 
 Follow a sea turtle through the kelp, watch a shoal cross open water or leave a quiet reef on your screen. The aquarium draws each scene in real time. Currents move the plants, light changes with the hour and occasional visitors swim through.
 
-![A short recording of the reef running in screensaver mode](docs/reef.webp)
+<p align="center">
+  <img src="docs/reef.webp" alt="A short recording of the reef running in screensaver mode"><br>
+  <a href="https://www.youtube.com/watch?v=TeYTwwdyGSw">Watch all 12 habitats on YouTube · 32:24</a>
+</p>
 
 ## Two ways to dive in
 
