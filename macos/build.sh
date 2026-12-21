@@ -13,6 +13,7 @@ for product in Reef.app Reef.saver; do
   if [[ "$product" == Reef.saver ]]; then
     kind=BNDL; principal=BBReefSaver; target=Saver; suffix=saver; flags=(-bundle)
   fi
+  if [[ "${REEF_SETTINGS_TEST:-0}" == 1 ]]; then flags+=(-DBB_SETTINGS_PROBE=1); fi
   cat > "$dir/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>

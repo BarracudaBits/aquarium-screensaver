@@ -1,0 +1,26 @@
+name: macOS System Settings preview
+on:
+  push:
+    branches: [macos/reef-proof]
+    paths: ['macos/**', '.github/workflows/macos-settings.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26-intel, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: REEF_SETTINGS_TEST=1 bash macos/build.sh
+      - name: Verify the standalone app and the embedded preview first
+        run: |
+          uname -m
+          build/macos/Reef.app/Contents/MacOS/Reef --test
+          build/macos/Reef.app/Contents/MacOS/Reef --preview-test
+      - name: Install for this runner and use System Settings
+        run: bash macos/settings-proof.sh
