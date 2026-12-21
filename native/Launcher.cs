@@ -11,6 +11,7 @@ internal static class Launcher
     {
         var cmd = Arguments.Parse(args, true);
         if (cmd == null) return;
+        if(cmd.Mode=="saver")Arguments.TraceSaver("SCR /s");
         var app = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
             "Barracuda Bits", "Aquarium", "BarracudaBitsAquarium.exe");
         // The extracted portable edition has its own adjacent copy.
@@ -21,8 +22,12 @@ internal static class Launcher
         try {
             using (var child = Process.Start(new ProcessStartInfo(app, option) {
                 UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(app)
-            })) child.WaitForExit();
+            })) {
+                child.WaitForExit();
+                if(cmd.Mode=="saver")Arguments.TraceSaver("SCR child exit "+child.ExitCode);
+            }
         } catch (Exception ex) {
+            Arguments.TraceSaver("Launcher: "+ex.Message);
             if (cmd.Mode == "settings") MessageBox.Show(ex.Message, "Barracuda Bits Aquarium");
         }
     }

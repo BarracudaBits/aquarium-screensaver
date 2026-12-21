@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -24,14 +25,14 @@ internal class Aquarium : ApplicationContext
     readonly Timer timer = new Timer { Interval = 65 };
     readonly bool saver, preview, settings;
     readonly Arguments command;
-    readonly Point origin = Cursor.Position;
+    Point origin = Cursor.Position;
     readonly long epoch = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
     readonly string lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en";
     readonly string root = Application.StartupPath;
     readonly Stopwatch startup = Stopwatch.StartNew();
     const string Site = "https://aquarium.example/";
     InputInfo last = new InputInfo { size = 8 };
-    bool exiting, htmlFullscreen;
+    bool exiting, htmlFullscreen, inputArmed;
     int ready;
     Rectangle windowed;
     FormWindowState previousState;
@@ -53,7 +54,7 @@ internal class Aquarium : ApplicationContext
         saver = cmd.Mode == "saver";
         preview = cmd.Mode == "preview";
         settings = cmd.Mode == "settings";
-        GetLastInputInfo(ref last);
+        if(saver)Arguments.TraceSaver("Creating saver windows");
         if (saver) Cursor.Hide();
         var monitors = new List<Screen>(Screen.AllScreens);
         monitors.Sort((a,b) => b.Primary.CompareTo(a.Primary));
@@ -84,6 +85,12 @@ internal class Aquarium : ApplicationContext
                                      Math.Min(area.Height,(int)((settings?758:800)*scale)));
                 form.Location = new Point(area.Left+(area.Width-form.Width)/2,area.Top+(area.Height-form.Height)/2);
             }
+            form.FormClosing += (o,e) => {
+                if (!exiting && e.CloseReason == CloseReason.UserClosing) {
+                    e.Cancel = true;
+                    Stop();
+                }
+            };
             form.FormClosed += delegate { Stop(); };
             if (settings && IsWindow(cmd.Owner)) form.Show(new Owner { Handle=cmd.Owner });
             else form.Show();
@@ -109,11 +116,47 @@ internal class Aquarium : ApplicationContext
             if (!IsWindow(command.Owner)) Stop(); else ResizePreview();
         }
         if (!saver) return;
+        if (Screen.AllScreens.Length != windows.Count) {
+            Arguments.TraceSaver("Display configuration changed");Stop();return;
+        }
+        if (!inputArmed) {
+            // Explorer may still be delivering the click that launched the SCR.
+            // Take a fresh baseline once the aquarium is visible and the button is up.
+            // Keep a slow WebView startup dismissible as well.
+            if (startup.ElapsedMilliseconds < 2000 &&
+                (ready < views.Count || startup.ElapsedMilliseconds < SystemInformation.DoubleClickTime ||
+                 Control.MouseButtons != MouseButtons.None)) return;
+            origin=Cursor.Position;
+            if(!GetLastInputInfo(ref last))return;
+            inputArmed=true;
+            return;
+        }
         var info = new InputInfo { size=8 };
         var p = Cursor.Position;
-        if (Screen.AllScreens.Length != windows.Count ||
-            Math.Abs(p.X-origin.X)+Math.Abs(p.Y-origin.Y)>4 ||
-            (GetLastInputInfo(ref info) && info.time!=last.time)) Stop();
+        if(Math.Abs(p.X-origin.X)+Math.Abs(p.Y-origin.Y)>4 ||
+            (GetLastInputInfo(ref info) && info.time!=last.time)) {
+            Arguments.TraceSaver("Native input at "+startup.ElapsedMilliseconds+" ms; ready "+ready+"/"+views.Count);
+            Stop();
+        }
+    }
+
+    // A previous WebView2 browser can still be releasing the profile during a rapid relaunch.
+    async Task<CoreWebView2Environment> OpenEnvironment(string data)
+    {
+        for (int attempt=0;;attempt++) {
+            try {
+                var environment=await CoreWebView2Environment.CreateAsync(null,data,
+                    new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required"));
+                if(exiting)return null;
+                await views[0].EnsureCoreWebView2Async(environment);
+                return environment;
+            } catch (Exception ex) {
+                if (exiting || attempt>=3 || (ex.HResult!=unchecked((int)0x80070020) &&
+                    ex.HResult!=unchecked((int)0x80070021))) throw;
+            }
+            await Task.Delay(250*(attempt+1));
+            if(exiting)return null;
+        }
     }
 
     async void Initialize()
@@ -121,11 +164,10 @@ internal class Aquarium : ApplicationContext
         try {
             var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Barracuda Bits","Aquarium","WebView2");
-            var env = await CoreWebView2Environment.CreateAsync(null,data,
-                new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required"));
+            var env = await OpenEnvironment(data);
             for (int i=0;i<views.Count&&!exiting;i++) {
                 var web=views[i];
-                await web.EnsureCoreWebView2Async(env);
+                if(i!=0)await web.EnsureCoreWebView2Async(env);
                 if (exiting) return;
                 var core=web.CoreWebView2;
                 core.SetVirtualHostNameToFolderMapping("aquarium.example", Path.Combine(root,"web"),
@@ -166,18 +208,23 @@ internal class Aquarium : ApplicationContext
                 };
                 core.ProcessFailed += (o,f)=>{
                     if(f.ProcessFailedKind==CoreWebView2ProcessFailedKind.RenderProcessExited ||
-                       f.ProcessFailedKind==CoreWebView2ProcessFailedKind.BrowserProcessExited) Stop();
+                       f.ProcessFailedKind==CoreWebView2ProcessFailedKind.BrowserProcessExited) Failure("WebView2: "+f.ProcessFailedKind);
                 };
                 core.Navigate(Site+"index.html?mode="+command.Mode+"&lang="+lang+"&screen="+i+"&start="+epoch);
             }
-        } catch(Exception ex) { if(!exiting) Failure(ex.Message); }
+        } catch(Exception ex) { if(!exiting) Failure(ex.Message+" (0x"+ex.HResult.ToString("X8")+")"); }
     }
 
     void Message(object sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
         if(exiting || !e.Source.StartsWith(Site,StringComparison.Ordinal)) return;
         string msg=e.TryGetWebMessageAsString();
-        if(msg=="ready") ready++;
+        if(msg=="ready"){
+            ready++;
+            if(saver)Arguments.TraceSaver("Rendered "+ready+"/"+views.Count+" after "+startup.ElapsedMilliseconds+" ms");
+        }
+        if(saver&&msg=="exit")Arguments.TraceSaver("Web input requested exit");
+        if(saver && msg=="saver-pointer" && inputArmed)Stop();
         if(msg=="exit" || msg=="saved") Stop();
         if(msg.StartsWith("error:") && ready==0) Failure(msg.Substring(6));
         if(msg=="fullscreen" && command.Mode=="desktop") ToggleFullscreen();
@@ -195,14 +242,14 @@ internal class Aquarium : ApplicationContext
     }
     void Failure(string reason)
     {
-        timer.Stop();
-        if(!saver&&!preview&&!exiting) MessageBox.Show(reason,"Barracuda Bits Aquarium",MessageBoxButtons.OK,MessageBoxIcon.Error);
-        Stop();
+        if(exiting)return;
+        Stop(reason);
     }
-    void Stop()
+    void Stop(string failure=null)
     {
         if(exiting)return;
         exiting=true;
+        if(saver&&failure!=null)Arguments.TraceSaver("Failure: "+failure);
         timer.Stop();
         if(saver) Cursor.Show();
         foreach(var f in windows) if(!f.IsDisposed) f.Hide();
@@ -213,6 +260,14 @@ internal class Aquarium : ApplicationContext
         finish.Tick+=delegate {
             finish.Dispose();
             foreach(var f in windows) f.Dispose();
+            if(failure!=null) {
+                try {
+                    string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Barracuda Bits","Aquarium");
+                    Directory.CreateDirectory(folder);
+                    File.WriteAllText(Path.Combine(folder,"last-error.txt"),DateTimeOffset.Now.ToString("o")+" "+command.Mode+Environment.NewLine+failure);
+                } catch(IOException) {} catch(UnauthorizedAccessException) {}
+                if(!saver&&!preview)MessageBox.Show(failure,"Barracuda Bits Aquarium",MessageBoxButtons.OK,MessageBoxIcon.Error);
+            }
             timer.Dispose(); ExitThread();
         };
         finish.Start();

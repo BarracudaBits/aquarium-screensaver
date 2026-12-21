@@ -1,13 +1,23 @@
-name: Linux coral reef feasibility
+name: Test installed Linux aquarium
 on:
-  push:
-    branches: [linux/reef-proof]
-    paths: ['linux/**', 'web/**', '.github/workflows/linux-reef.yml']
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
-  reef:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          bash linux/build.sh
+          cd dist
+          sha256sum *.deb > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-downloads
+          path: dist/
+  desktop:
+    needs: package
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -16,17 +26,22 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-downloads
+          path: dist
       - run: |
+          (cd dist && sha256sum -c SHA256SUMS.txt)
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends gir1.2-webkit2-4.1 gir1.2-gtk-3.0 python3-gi python3-xlib weston xvfb xauth xscreensaver imagemagick
+          sudo apt-get install -y --no-install-recommends ./dist/*.deb weston xvfb xauth xscreensaver imagemagick desktop-file-utils
+          desktop-file-validate /usr/share/applications/barracuda-aquarium.desktop
           /usr/bin/python3 -m py_compile linux/reef.py
-      - name: Run reef against display server
-        run: |
+      - run: |
           export XDG_RUNTIME_DIR="$(mktemp -d)"
           export LIBGL_ALWAYS_SOFTWARE=1
           dbus-run-session -- xvfb-run -a bash linux/proof.sh ${{ matrix.session }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: reef-linux-${{ matrix.session }}
-          path: build/linux
+          name: linux-test-${{ matrix.session }}
+          path: build/linux/

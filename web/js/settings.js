@@ -40,7 +40,7 @@ if(modeName==='settings'){
         t('Gilt bei ausgewählter Bucht. Ist sie der einzige Ort, erscheint sonst das Korallenriff.','When selected as the only habitat, the coral reef takes its place outside December.'));
   }
   function sound(){
-    return field('mute',t('Stummschalten','Mute screensaver'),null,t('Die Windows-Vorschau bleibt immer stumm.','The Windows preview is always silent.'))+
+    return field('mute',t('Stummschalten','Mute screensaver'),null,t('Die kleine Vorschau bleibt immer stumm.','The embedded preview is always silent.'))+
       slider('water',t('Wassergeräusche','Underwater ambience'))+slider('music',t('Musik','Music'))+
       slider('effects',t('Klangeffekte','Sound effects'))+
       '<p>'+t('Bei mehreren Bildschirmen wird der Ton nur einmal abgespielt. Das Desktop-Aquarium hat einen eigenen Lautstärkemixer.','Audio plays once across all displays. The desktop aquarium has its own mixer.')+'</p>';
@@ -51,7 +51,7 @@ if(modeName==='settings'){
       field('resolution',t('Auflösungsgrenze','Resolution limit'),[[0,t('Automatisch','Automatic')],[1280,'1280 × 720'],[1920,'1920 × 1080'],[2560,'2560 × 1440'],[3840,'3840 × 2160']])+
       field('fps',t('Bildrate','Frame rate'),[15,30,60].map(n=>[n,n+' FPS']))+
       field('eco',t('Energiesparmodus','Energy saver'),null,t('Begrenzt die Darstellung auf 720p und 15 Bilder pro Sekunde.','Limits rendering to 720p and 15 frames per second.'))+
-      '<p>'+t('Die Windows-Einstellungen für Wartezeit, Bildschirmabschaltung und Anmeldung bleiben erhalten.','Windows controls idle time, display sleep and sign-in on resume.')+'</p>';
+      '<p>'+t('Wartezeit, Bildschirmabschaltung und Anmeldung werden vom System gesteuert.','Your system controls idle time, display sleep and sign-in on resume.')+'</p>';
   }
   host.innerHTML='<header><img src="mark.svg" alt=""><div><small>BARRACUDA BITS</small><h1>Aquarium</h1></div><b>'+t('Bildschirmschoner','Screensaver')+'</b></header>'+
     '<nav>'+tabs.map((name,i)=>'<button data-tab="'+i+'">'+name+'</button>').join('')+'</nav><section></section>'+

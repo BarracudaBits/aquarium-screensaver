@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screensaver name="barracuda-aquarium" _label="Barracuda Bits Aquarium">
+  <command arg="-root"/>
+  <_description>An offline aquarium with thirteen marine habitats. Configure the tour with barracuda-aquarium --settings.</_description>
+</screensaver>

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Reflection;
+using System.IO;
 [assembly: AssemblyTitle("Barracuda Bits Aquarium")]
 [assembly: AssemblyProduct("Barracuda Bits Aquarium")]
 [assembly: AssemblyCompany("Barracuda Bits")]
@@ -10,6 +11,16 @@ using System.Reflection;
 
 internal class Arguments
 {
+    internal static void TraceSaver(string message)
+    {
+        try {
+            string dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Barracuda Bits","Aquarium");
+            Directory.CreateDirectory(dir);
+            string path=Path.Combine(dir,"saver-start.log");
+            if(File.Exists(path) && new FileInfo(path).Length>65536)File.WriteAllText(path,"");
+            File.AppendAllText(path,DateTimeOffset.Now.ToString("o")+" "+message+Environment.NewLine);
+        } catch(IOException) {} catch(UnauthorizedAccessException) {}
+    }
     internal string Mode;
     internal IntPtr Owner;
 

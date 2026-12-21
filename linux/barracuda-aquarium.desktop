@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Barracuda Bits Aquarium
+Comment=Explore an interactive underwater world
+Comment[de]=Eine interaktive Unterwasserwelt entdecken
+Exec=barracuda-aquarium
+Icon=barracuda-aquarium
+Terminal=false
+Categories=Game;Simulation;
+Actions=Settings;
+
+[Desktop Action Settings]
+Name=Screen saver settings
+Name[de]=Bildschirmschoner-Einstellungen
+Exec=barracuda-aquarium --settings

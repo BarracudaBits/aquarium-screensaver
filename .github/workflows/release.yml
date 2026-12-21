@@ -1,0 +1,73 @@
+name: Package and verify Aquarium
+on:
+  push:
+    branches: [main, release/1.0.0]
+    paths:
+      - 'RELEASE.md'
+      - '.github/workflows/release.yml'
+      - '.github/workflows/linux-reef.yml'
+      - 'linux/**'
+      - 'native/**'
+      - 'web/**'
+      - 'build.ps1'
+      - 'installer.iss'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    uses: ./.github/workflows/linux-reef.yml
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: .\build.ps1
+      - name: Test the packaged SCR preview twice
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath 'dist/BarracudaBitsAquarium-1.0.0-x64.zip' -DestinationPath '.build/unpacked'
+          $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $compiler /nologo /target:exe /platform:x64 /win32manifest:native\app.manifest /out:.build\PreviewTest.exe tests\Preview.cs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($pass in 1..2) {
+            & .\.build\PreviewTest.exe .build\unpacked\BarracudaBitsAquarium.scr
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-downloads
+          path: dist/
+  publish:
+    needs: [windows, linux]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish Aquarium 1.0.0 for Windows and Linux')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-downloads'
+          path: downloads
+      - name: Publish the two tested packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for platform in windows linux; do
+            tag="$platform-v1.0.0"
+            folder="downloads/$platform-downloads"
+            (cd "$folder" && sha256sum -c SHA256SUMS.txt)
+            notes=RELEASE.md
+            if [[ "$platform" == linux ]]; then notes=linux/RELEASE.md; fi
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Release $tag already exists; verifying published files"
+              verify=$(mktemp -d)
+              gh release download "$tag" --dir "$verify"
+              (cd "$verify" && sha256sum -c SHA256SUMS.txt)
+              cmp "$folder/SHA256SUMS.txt" "$verify/SHA256SUMS.txt"
+            else
+              gh release create "$tag" "$folder"/* --target "$GITHUB_SHA" --title "Aquarium 1.0.0 for ${platform^}" --notes-file "$notes"
+            fi
+          done

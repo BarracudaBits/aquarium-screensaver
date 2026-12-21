@@ -1,7 +1,9 @@
-![Barracuda Bits Aquarium — animated Windows screensaver and interactive desktop aquarium](docs/banner.png)
+![Barracuda Bits Aquarium — animated screensaver and interactive desktop aquarium](docs/banner.png)
 
 <p align="center">
-  <strong>Windows 10 &amp; 11 · x64 &nbsp; ◆ &nbsp; English &amp; German &nbsp; ◆ &nbsp; Runs offline</strong><br><br>
+  <strong>Windows &amp; Linux &nbsp; ◆ &nbsp; English &amp; German &nbsp; ◆ &nbsp; Runs offline</strong><br><br>
+  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/tag/windows-v1.0.0">Download for Windows</a> &nbsp; · &nbsp;
+  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/tag/linux-v1.0.0">Download for Linux</a><br><br>
   <a href="https://barracudabits.de/aquarium">Try the web aquarium</a> &nbsp; · &nbsp;
   <a href="#installation">Installation</a> &nbsp; · &nbsp;
   <a href="#build-from-source">Build from source</a>
@@ -13,7 +15,7 @@ Follow a sea turtle through the kelp, watch a shoal cross open water or leave a 
 
 ## Two ways to dive in
 
-**Windows screensaver** takes over when your PC is idle. Choose one habitat or set up a tour. The controls disappear, audio starts muted by default and a mouse movement or key press returns control to Windows.
+**Screensaver** takes over when your PC is idle. Choose one habitat or set up a tour. Windows and XScreenSaver on Linux manage activation and dismissal.
 
 **Desktop Aquarium** opens in its own window. Click the water to feed the fish or select an animal to see its profile. Keep a field journal, take photographs and make a backup of your discoveries. The desktop app has its own sound mixer and an optional viewing tour.
 
@@ -33,7 +35,9 @@ The tour also visits the [coral reef](docs/habitat-0.jpg), mangroves, an underwa
 
 ## Installation
 
-1. [Build the Windows application](#build-from-source), then open `dist/BarracudaBitsAquarium-Setup-1.0.0-x64.exe`.
+### Windows
+
+1. Download the [Windows installer](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/windows-v1.0.0/BarracudaBitsAquarium-Setup-1.0.0-x64.exe) and open it.
 2. Run setup with administrator rights. If required, setup downloads the Microsoft WebView2 Evergreen Runtime.
 3. Open **Screen Saver Settings** from the last setup page or search Windows for **Change screen saver**.
 4. Select **Barracuda Bits Aquarium**, choose **Settings**, then **Preview**. Set your wait time and sign-in preference in Windows and select **Apply**.
@@ -44,6 +48,24 @@ The tour also visits the [coral reef](docs/habitat-0.jpg), mangroves, an underwa
 **Portable** · Extract the ZIP from the build’s `dist` folder into one folder and open `BarracudaBitsAquarium.exe`. To test the screensaver, run `.\BarracudaBitsAquarium.scr /s` in PowerShell. Use `/c` to configure it. Keep the launcher and its neighboring files together. Use Setup for Windows integration.
 
 **Uninstall** · Select a different screen saver or **None** in Windows, then remove Barracuda Bits Aquarium from Installed apps. Personal data stays in your profile.
+
+### Linux
+
+Download [the Debian package](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/linux-v1.0.0/barracuda-aquarium_1.0.0_all.deb). In the download directory, run:
+
+```sh
+sudo apt install ./barracuda-aquarium_1.0.0_all.deb
+```
+
+Open **Barracuda Bits Aquarium** from your application menu or run `barracuda-aquarium`. Configure the screensaver with `barracuda-aquarium --settings`. The desktop supports X11 and Wayland. The screensaver requires an X11 session with XScreenSaver. The package uses the distribution's GTK 3 and WebKitGTK 4.1 libraries. Tested on Ubuntu 24.04 x64.
+
+For X11 screensaver integration, install `xscreensaver` and start `xscreensaver-settings` once to create your preferences. Close its settings window and add the following entry to the **programs** list in `~/.xscreensaver`, before its last entry:
+
+```text
+        "Barracuda Bits Aquarium"  /usr/bin/barracuda-aquarium -root \n\
+```
+
+Reopen `xscreensaver-settings`, select **Barracuda Bits Aquarium** and click **Preview**. XScreenSaver must be running to activate it on idle. To remove the application, run `sudo apt remove barracuda-aquarium` and remove its entry from your XScreenSaver list.
 
 ## Make it yours
 
@@ -70,7 +92,7 @@ Windows retains control of screen lock and power management. Display sleep uses 
 
 ### Local data
 
-The application loads its own files through a local WebView2 virtual host. Viewing the aquarium requires no account or internet connection. External species references open in your default browser when selected. The runtime can update independently.
+The application loads its own files using WebView2 on Windows and WebKitGTK on Linux. Viewing the aquarium requires no account or internet connection. External species references open in your default browser when selected.
 
 Preferences, photos and field notes live in `%LOCALAPPDATA%\Barracuda Bits\Aquarium\WebView2`. Installed and portable copies use the same Windows profile. Use **Field guide → Journal → Backup with all photos** to export a copy before clearing your data.
 

@@ -13,7 +13,7 @@ const t=(de,eng)=>en?eng:de;
 const pick=arr=>t(...arr);
 document.documentElement.lang=en?'en':'de';
 document.body.className=modeName;
-const send=message=>window.chrome?.webview?.postMessage(message);
+const send=message=>(window.chrome?.webview || window.webkit?.messageHandlers?.aquarium)?.postMessage(message);
 const keyName='bb.windows.settings.v1';
 const defaults={
   spots:aquariumWorld.habitats.map((_,i)=>i),times:aquariumWorld.habitats.map(()=>0),
@@ -64,7 +64,7 @@ if(viewing){
   for(const type of ['keydown','pointerdown','wheel','contextmenu']){
     window.addEventListener(type,e=>{
       e.preventDefault();e.stopImmediatePropagation();
-      if(modeName==='saver')send('exit');
+      if(modeName==='saver')send(type==='keydown'?'exit':'saver-pointer');
     },true);
   }
 }

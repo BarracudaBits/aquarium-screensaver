@@ -436,16 +436,20 @@ const aquariumModels=(()=>{
     let program,buffer,viewport,attr,shade,ready=false;
     let packed=new Float32Array(21*2048);
     function init(){
-      if(!gl)return;
+      ready=false;
+      if(!gl||gl.isContextLost())return;
       program=gl.createProgram();
+      if(!program)return;
       function attach(type,code){
         const shader=gl.createShader(type);
+        if(!shader)return false;
         gl.shaderSource(shader,code);
         gl.compileShader(shader);
         gl.attachShader(program,shader);
         gl.deleteShader(shader);
+        return true;
       }
-      attach(gl.VERTEX_SHADER,`
+      const vertex=attach(gl.VERTEX_SHADER,`
         attribute vec3 position;
         attribute vec4 tint;
         uniform vec2 viewport;
@@ -454,14 +458,16 @@ const aquariumModels=(()=>{
           gl_Position=vec4(position.xy/viewport*vec2(2.,-2.)+vec2(-1.,1.), -position.z/4096.,1.);
           color=tint;
         }`);
-      attach(gl.FRAGMENT_SHADER,`
+      const fragment=attach(gl.FRAGMENT_SHADER,`
         precision mediump float;
         varying lowp vec4 color;
         void main(){ gl_FragColor=vec4(color.rgb*color.a,color.a); }`);
-      gl.linkProgram(program);
-      ready=gl.getProgramParameter(program,gl.LINK_STATUS);
-      if(!ready)return;
+      if(vertex&&fragment)gl.linkProgram(program);
+      if(!vertex||!fragment||!gl.getProgramParameter(program,gl.LINK_STATUS)){
+        gl.deleteProgram(program);return;
+      }
       buffer=gl.createBuffer();
+      if(!buffer){gl.deleteProgram(program);return}
       attr=gl.getAttribLocation(program,'position');
       shade=gl.getAttribLocation(program,'tint');
       viewport=gl.getUniformLocation(program,'viewport');
@@ -472,6 +478,7 @@ const aquariumModels=(()=>{
       gl.vertexAttribPointer(shade,4,gl.FLOAT,false,28,12);
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LEQUAL);
+      ready=true;
     }
     init();
     surface.addEventListener('webglcontextlost',event=>{event.preventDefault();ready=false});

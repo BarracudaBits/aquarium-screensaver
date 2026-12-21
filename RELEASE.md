@@ -1,19 +1,10 @@
-# Barracuda Bits Aquarium 1.0.0
+# Barracuda Bits Aquarium 1.0.0 for Windows
 
-A Windows screen saver and an interactive desktop aquarium in one download.
+Explore 13 underwater habitats, watch for rare visitors and photograph marine life. Use the desktop aquarium to keep a field journal, or choose a quiet screensaver tour for your monitor.
 
-Travel through 13 underwater habitats, watch the light follow your local time and look for rare visitors. In Desktop Aquarium, discover 53 field guide entries, take photos and keep your own journal.
+- **Installer** · Download `BarracudaBitsAquarium-Setup-1.0.0-x64.exe` for the Start menu entries and Windows screen saver integration. Open **Screen Saver Settings**, choose **Barracuda Bits Aquarium**, then **Preview**.
+- **Portable** · Extract the complete ZIP. Launch the EXE for interactive use or double-click the SCR for a full-screen test. The saver waits for the opening click to finish before tracking input.
+- **Requirements** · Windows 10 version 2004 or later, or Windows 11, x64, with .NET Framework 4.8 and WebView2 Evergreen. The installer can download the runtime if needed. The binaries are unsigned.
+- **Verification** · Compare your download with the corresponding entry in `SHA256SUMS.txt`.
 
-### Downloads
-
-- **BarracudaBitsAquarium-Setup-1.0.0-x64.exe** installs the screen saver and Start menu shortcuts.
-- **BarracudaBitsAquarium-1.0.0-x64.zip** runs from an extracted folder with WebView2 installed.
-- **SHA256SUMS.txt** contains the checksums of both files.
-
-### Getting started
-
-Run Setup, open Windows Screen Saver Settings and select **Barracuda Bits Aquarium**. Choose **Settings** to customize your tour. Audio is off by default. Launch **Desktop Aquarium** from the Start menu for interactive use.
-
-Designed for Windows 10 build 19041 or newer and Windows 11 on x64. Requires .NET Framework 4.8 and Microsoft WebView2 Evergreen. Setup needs administrator rights and internet access if the runtime is missing. Both builds are unsigned.
-
-The initial Windows tests used Windows 10. Windows 11 and physical multi-monitor configurations still need verification.
+Includes English and German interfaces and the deep-sea anglerfish application icon. Developed with AI assistance.
