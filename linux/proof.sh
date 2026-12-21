@@ -44,7 +44,9 @@ sleep 1
 import -window "$target" "$REEF_TEST_DIR/inline-next.png"
 identify -format '%wx%h %k colors\n' "$REEF_TEST_DIR/inline.png"
 test "$(identify -format '%k' "$REEF_TEST_DIR/inline.png")" -gt 40
-test "$(identify -format '%w' "$REEF_TEST_DIR/inline.png")" -lt "$(xdpyinfo | awk '/dimensions:/ {split($2,d,"x");print d[1]}')"
-if cmp -s "$REEF_TEST_DIR/inline.png" "$REEF_TEST_DIR/inline-next.png"; then exit 1; fi
+test "$(identify -format '%w' "$REEF_TEST_DIR/inline.png")" -lt "$(identify -format '%w' "$REEF_TEST_DIR/../preview.png")"
+first_pixels=$(identify -format '%#' "$REEF_TEST_DIR/inline.png")
+next_pixels=$(identify -format '%#' "$REEF_TEST_DIR/inline-next.png")
+test "$first_pixels" != "$next_pixels"
 kill "$settings_pid"
 xscreensaver-command -exit
