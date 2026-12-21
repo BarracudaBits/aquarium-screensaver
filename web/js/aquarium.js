@@ -680,7 +680,7 @@
   function allowedHere(id){
     const rule=guests[id];
     return !!rule&&!rule.encounter&&rule.places.includes(place)&&
-      (!rule.school||sea?.school===rule.school&&!animals.some(a=>a.schoolSlot!==undefined&&a.id!==rule.school))&&(!rule.light||mode===rule.light)&&
+      (!rule.school||sea?.school===rule.school&&!animals.some(a=>a.schoolSlot!==undefined&&!a.midwater&&a.id!==rule.school))&&(!rule.light||mode===rule.light)&&
       (!isPike(id)||time>=nextPikeAt);
   }
   const dark=()=>place===2||place===7||place===8;
@@ -994,7 +994,7 @@
         goal=.67+.065*Math.sin(time*.39+a.offset);
       }
       if(a.id===26)goal=a.anchor+.06*Math.sin((a.x*5-time*.31)*sea.dir);
-      if(a.id===44)goal=a.anchor+.042*Math.sin(a.x*6+time*.41)+.034*Math.cos(a.schoolSlot*.64+time*.16);
+      if(a.id===44)goal=a.anchor+(a.midwater?sea.midwaterDrop:0)+.042*Math.sin(a.x*6+time*.41)+.034*Math.cos(a.schoolSlot*.64+time*.16);
       if(a.id===50)goal=a.anchor+.053*(1-nightLevel())+.026*Math.sin(time*.23+a.offset);
       if(a.id===28)goal=.665+.044*Math.sin(time*.19);
     }
@@ -1522,25 +1522,35 @@
       depth:.42*Math.sin(i*3.71),drive:.22,bend:0,offset:i*2.13,
       anchor:y,angle:0,next:0,target:null,entered:time,resting:0};
   }
-  // A single stream of small fish. Replacement takes place beyond the
-  // viewport, so a change of water mass never turns one species into another.
+  // The main school changes species offscreen. Two loose groups of flying
+  // fish also cruise through the middle while the water is quiet.
   let sea=null;
   function openSea(){
     const school=Math.random()<.54?26:44;
     sea={school,start:time,dir:Math.random()<.5?1:-1,change:time+86+Math.random()*26,
-      silver:school===26?1:0,phase:Math.random()*tau};
+      silver:school===26?1:0,midwaterDrop:.34,phase:Math.random()*tau};
     arrivalAt=time+(9+Math.random()*10)/guestRate;
     shoalAt=Infinity;
-    return Array.from({length:Math.round(12*density)},(_,i)=>oceanFish(i,true));
+    const residents=Array.from({length:Math.round(12*density)},(_,i)=>oceanFish(i,true));
+    for(let i=0;i<Math.round(5*density);i++)residents.push(oceanFish(i,true,true));
+    return residents;
   }
-  function oceanFish(slot,initial){
-    const id=sea.school,dir=sea.dir;
+  function oceanFish(slot,initial,midwater=false){
+    const id=midwater?44:sea.school,dir=sea.dir;
     const [,x,y,size]=layouts[10][slot%12+(id===44?12:0)];
-    const p=initial?x+(Math.random()-.5)*.032+(slot>=12?.065:0):-.11;
-    const a=create(id,dir>0?p:1-p,y+(slot>=12?.07:0),size,dir,slot);
-    // Keep earlier names for the seven sardines and three flying fish.
-    const index=id===44?slot+7:slot<7?slot:slot+20;
-    encounters.identify(a,'resident-10-'+index+(id===44?'-44':''));
+    const laneX=midwater?.16+.56*(slot%2)+.052*Math.floor(slot/2):x+(slot>=12?.065:0);
+    const laneY=midwater?y+.055*(slot%2):y+(slot>=12?.07:0);
+    const p=initial?laneX+(Math.random()-.5)*.032:-.11;
+    const a=create(id,dir>0?p:1-p,laneY,size,dir,midwater?24+slot:slot);
+    a.schoolX=laneX;a.midwater=midwater;
+    if(midwater){
+      a.y+=sea.midwaterDrop;
+      encounters.identify(a,'midwater-10-44-'+slot);
+    }else{
+      // Preserve names and photos associated with the original school.
+      const index=id===44?slot+7:slot<7?slot:slot+20;
+      encounters.identify(a,'resident-10-'+index+(id===44?'-44':''));
+    }
     a.schoolSlot=slot;a.phase+=sea.phase;a.vx=dir*(w||innerWidth)*.049;
     return a;
   }
@@ -1550,6 +1560,9 @@
       sea.change=time+105+Math.random()*32;
       arrivalAt=time+(32+Math.random()*6)/guestRate;
     }
+    const visitorNear=animals.some(a=>a.visit!==undefined&&time>=a.visit-4&&time<=a.visit+a.lifetime);
+    const drop=visitorNear?.045:.34;
+    sea.midwaterDrop+=(drop-sea.midwaterDrop)*(1-Math.exp(-dt*.24));
     const silver=animals.filter(a=>a.id===26&&a.schoolSlot!==undefined).length/Math.round(12*density);
     sea.silver+=(silver-sea.silver)*(1-Math.exp(-dt*.48));
     for(let i=0;i<animals.length;i++){
@@ -1557,7 +1570,7 @@
       if(a.schoolSlot===undefined)continue;
       if((sea.dir>0?a.x-1:-a.x)<.11)continue;
       if(camera.subject===a){camera.subject=null;syncCamera()}
-      animals[i]=oceanFish(a.schoolSlot,false);
+      animals[i]=oceanFish(a.schoolSlot,false,a.midwater);
     }
   }
   function cruise(a,dt){
@@ -1565,8 +1578,7 @@
     const pace=.049+.002*Math.sin(sea.phase+time*.34+group)+.002*current.force*sea.dir;
     a.dir=sea.dir;
     // Keep the fish together after a brief detour for food.
-    const slot=layouts[10][a.schoolSlot%12][1]+(a.schoolSlot>=12?.065:0);
-    const desired=wrap((slot+.11)/1.22+(time-sea.start)*.049/1.22)*1.22-.11;
+    const desired=wrap((a.schoolX+.11)/1.22+(time-sea.start)*.049/1.22)*1.22-.11;
     const position=a.dir>0?a.x:1-a.x;
     const delta=desired-position;
     const correction=delta-1.22*Math.round(delta/1.22);

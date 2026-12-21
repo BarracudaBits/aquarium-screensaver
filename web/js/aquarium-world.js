@@ -536,7 +536,7 @@ const aquariumWorld=(()=>{
     ['Achte auf eine Gruppe ähnlich großer Tiere, die gemeinsam vorbeizieht.','Watch for a group of similar-sized tuna passing together.'],
     ['Sie zieht gelegentlich unter den Flugfischen vorbei.','Look below the flying fish for a passing mahi-mahi.'],
     ['Am hohen, fächerartigen Segel kannst du ihn vom Marlin unterscheiden.','The tall, fan-shaped sail distinguishes it from the striped marlin.'],
-    ['Die Flugfische ziehen dicht unter der Oberfläche. Sie wechseln sich mit den Sardinen ab.','Flying fish pass just beneath the surface. They alternate with the sardines.'],
+    ['Im ruhigen Wasser ziehen kleine Gruppen von Flugfischen auch durch die Bildmitte. Wenn ein großer Gast vorbeischwimmt, steigen sie zur Oberfläche auf.','In quiet water, small groups of flying fish also cross the middle of the scene. Watch them rise towards the surface as a large visitor passes.'],
     ["Beim Drehen siehst du den langen weißen Rückenflossenstrahl, der weit über die dunklen Querbänder hinausragt.","Turn the fish to see the long white dorsal filament extending well beyond the dark bands."],
     ["Vor dem dunklen Basalt ist das kräftige Orange schon von Weitem zu sehen. Aus der Nähe erkennst du die dunklen Streifen.","The orange stands out against the dark basalt from a distance. Look closer to see the dark bars."],
     ["Drehe den Fisch zur Seite und vergleiche den tiefen, silbrigen Bauch mit dem schmalen Ansatz der Schwanzflosse.","Turn the fish sideways to compare the deep silver belly with the narrow base of the tail."],
