@@ -26,10 +26,10 @@ Follow a sea turtle through the kelp, watch a shoal cross open water or leave a 
 | Kelp forest | Deep sea | Shipwreck |
 | :---: | :---: | :---: |
 | ![Sunlit kelp forest](docs/habitat-1.jpg) | ![Deep sea](docs/habitat-2.jpg) | ![Shipwreck](docs/habitat-3.jpg) |
-| **Sunken city** | **Arctic** | **Christmas Cove** |
-| ![Sunken city](docs/habitat-4.jpg) | ![Arctic](docs/habitat-5.jpg) | ![Underwater Christmas tree](docs/habitat-12.jpg) |
+| **Sunken city** | **Arctic** | **Open ocean** |
+| ![Sunken city](docs/habitat-4.jpg) | ![Arctic](docs/habitat-5.jpg) | ![Schooling fish in open water](docs/habitat-10.jpg) |
 
-The full collection also includes the [coral reef](docs/habitat-0.jpg), mangroves, hydrothermal vents, underwater cave, seagrass meadow, [open ocean](docs/habitat-10.jpg) and basalt reef.
+The tour also visits the [coral reef](docs/habitat-0.jpg), mangroves, hydrothermal vents, an underwater cave, a seagrass meadow and a basalt reef.
 
 ## Installation
 

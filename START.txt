@@ -1,0 +1,23 @@
+BARRACUDA BITS AQUARIUM 1.0.0
+Windows 10 version 2004 or later and Windows 11, x64
+Microsoft WebView2 Evergreen Runtime + .NET Framework 4.8
+
+ENGLISH
+Extract the entire ZIP into one folder. Run BarracudaBitsAquarium.exe
+for the interactive desktop aquarium. Use F11 for full screen.
+Run BarracudaBitsAquarium.scr /c for settings or /s for a test.
+For integration with Windows, use the separate Setup installer and
+select Barracuda Bits Aquarium in Windows screen saver settings.
+Keep the entire folder together. Do not copy the portable SCR alone.
+Your gallery and preferences are stored in your Windows user profile.
+
+DEUTSCH
+Entpacke das ZIP vollständig in einen Ordner. Öffne für das interaktive
+Desktop-Aquarium BarracudaBitsAquarium.exe. F11 schaltet das Vollbild um.
+BarracudaBitsAquarium.scr /c öffnet die Einstellungen, /s startet den Test.
+Für die Windows-Integration nutze das separate Setup und wähle anschließend
+Barracuda Bits Aquarium in den Windows-Bildschirmschonereinstellungen aus.
+Lasse alle Dateien zusammen. Kopiere die portable SCR-Datei nicht einzeln.
+Galerie und Einstellungen bleiben im Windows-Benutzerprofil gespeichert.
+
+https://barracudabits.de/aquarium
