@@ -26,10 +26,10 @@ Follow a sea turtle through the kelp, watch a shoal cross open water or leave a 
 | Kelp forest | Deep sea | Shipwreck |
 | :---: | :---: | :---: |
 | ![Sunlit kelp forest](docs/habitat-1.jpg) | ![Deep sea](docs/habitat-2.jpg) | ![Shipwreck](docs/habitat-3.jpg) |
-| **Sunken city** | **Arctic** | **Open ocean** |
-| ![Sunken city](docs/habitat-4.jpg) | ![Arctic](docs/habitat-5.jpg) | ![Schooling fish in open water](docs/habitat-10.jpg) |
+| **Sunken city** | **Arctic** | **Hydrothermal vents** |
+| ![Sunken city](docs/habitat-4.jpg) | ![Arctic](docs/habitat-5.jpg) | ![Fish swimming between glowing vent chimneys on the seafloor](docs/habitat-7.jpg) |
 
-The tour also visits the [coral reef](docs/habitat-0.jpg), mangroves, hydrothermal vents, an underwater cave, a seagrass meadow and a basalt reef.
+The tour also visits the [coral reef](docs/habitat-0.jpg), mangroves, an underwater cave, a seagrass meadow, the open ocean and a basalt reef.
 
 ## Installation
 
