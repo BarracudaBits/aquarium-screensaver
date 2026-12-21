@@ -17,7 +17,11 @@
 
 Follow a sea turtle through the kelp, watch a shoal cross open water or leave a quiet reef on your screen. The aquarium draws each scene in real time. Currents move the plants, light changes with the hour and occasional visitors swim through.
 
-![A short recording of the reef running in screensaver mode](docs/reef.webp)
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=TeYTwwdyGSw"><img src="https://i.ytimg.com/vi/TeYTwwdyGSw/maxresdefault.jpg" width="720" alt="Watch the BarracudaBits Aquarium showcase on YouTube"></a>
+  <br>
+  <a href="https://www.youtube.com/watch?v=TeYTwwdyGSw">Watch all 12 habitats on YouTube · 32:24</a>
+</p>
 
 ## Two ways to dive in
 
