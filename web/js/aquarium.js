@@ -519,7 +519,7 @@
     if(depth>1){
       coral(g,X,Y,len*(.64+.24*rand()),angle*.55-.38-rand()*.52,depth-1,color,rand);
       coral(g,X,Y,len*(.64+.24*rand()),angle*.55+.38+rand()*.45,depth-1,color,rand);
-    }else if(place===2)dot(g,X,Y,1.8*unit,'#d7f8ff');
+    }else if(place===2)dot(g,X,Y,1.8*unit,color==='#0533514d'?'#47739869':'#d7f8ff');
     else if([0,3,11].includes(place)&&color[1]!=='0'&&polyps.length<240)polyps.push([X,Y,color]);
   }
   let grass=[],polyps=[],dusk=null;
@@ -604,8 +604,9 @@
       const x=i/45;
       shore.push(x*w,bottom(x)+rand()*h*.026);
     }
+    const surface=shore.slice(2);
     if(![5,6,7].includes(place))for(let i=0;i<Math.max(14,w/70);i++){
-      const pos=rand(),x=w*pos,y=bottom(pos)+8;
+      const pos=rand(),x=w*pos,y=Math.max(bottom(pos)+8,aquariumReef.edgeHeight(surface,x)+3*unit);
       const high=.28+Math.abs(pos-.5)*1.48;
       const length=(25+rand()*48)*unit*high;
       const list=[['#ff876d','#df536a','#28aea9','#ffb36b'],['#168580','#47b493','#c4b65a'],['#9470e2','#53b4cd','#cb78bb']][[0,1,2,0,2][place]];
@@ -614,7 +615,7 @@
     }
     polygon(f,'#04182a',...shore,w,h);
     for(let i=0;i<48;i++){
-      const pos=rand(),x=w*pos,y=bottom(pos)+h*.05*rand(),r=(13+rand()*55)*unit;
+      const pos=rand(),x=w*pos,y=aquariumReef.edgeHeight(surface,x)+h*.05*rand(),r=(13+rand()*55)*unit;
       polygon(f,'#082640',x-r,y+10,x-r*.55,y-r*.44,x+r*.4,y-r*.63,x+r,y,x+r*.6,y+14);
       polygon(f,'#0e3952',x-r*.55,y-r*.44,x+r*.4,y-r*.63,x,y-r*.26);
     }

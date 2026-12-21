@@ -184,7 +184,9 @@ const aquariumWorld=(()=>{
     function tuft(ctx,x,y,s,count){
       for(let i=0;i<count;i++){
         const d=(i/(count-1)-.5),l=s*(.55+.45*cos(i*5.71)**2);
-        poly(ctx,['#075062','#087277','#289689'][i%3],x+d*s*.55-3*u,y,x+d*l*.94,y-l*.59,x+d*l*1.82,y-l,x+d*l*.8,y-l*.47,x+d*s*.55+4*u,y);
+        const root=x+d*s*.55,mid=x+d*l*1.14;
+        poly(ctx,['#075062','#087277','#289689'][i%3],root-3*u,y,mid-2*u,y-l*.56,
+          x+d*l*1.82,y-l,mid+2*u,y-l*.56,root+3*u,y);
       }
     }
     function rubble(ctx,x,y,r,i){
@@ -209,12 +211,13 @@ const aquariumWorld=(()=>{
       f.save();f.translate(edge,0);f.scale(-side,1);
       const left=side<0;
       const y=h*(left?.735:.696);
-      poly(f,'#06243f',0,y,w*.119,y+5*u,w*.21,h*.811,w*.29,h*.823,w*.41,h*.937,w*.5,h*.95,w*.5,h,0,h);
+      const shelf=[0,y,w*.119,y+5*u,w*.21,h*.811,w*.29,h*.823,w*.41,h*.937,w*.5,h*.95];
+      poly(f,'#06243f',...shelf,w*.5,h,0,h);
       poly(f,'#15526a',0,y,w*.119,y+5*u,w*.21,h*.811,w*.116,h*.778);
       poly(f,'#0a364e',w*.21,h*.811,w*.29,h*.823,w*.41,h*.937,w*.26,h*.872);
       for(let i=0;i<8;i++){
         const x=w*(.022+.049*i);
-        const floor=y+(h-y)*(i/9);
+        const floor=Math.max(y+(h-y)*(i/9),aquariumReef.edgeHeight(shelf,x)+4*u);
         tuft(f,x,floor,(46+19*cos(i*5+side))*u,9);
       }
       for(let j=0;j<6;j++){
@@ -355,14 +358,15 @@ const aquariumWorld=(()=>{
         dot(g,-257+40*i,-43,10,dark);
         dot(g,-257+40*i,-43,7,i%4?'#284356':'#ffb979');
       }
-      for(const x of [-227,177]){
+      const aft=-227,fore=177,stayY=-273;
+      g.strokeStyle=dark;g.lineWidth=2.5;
+      g.beginPath();g.moveTo(aft,stayY);g.quadraticCurveTo(10,-163,fore,stayY);g.stroke();
+      for(const x of [aft,fore]){
         poly(g,dark,x-6,-90,x-2,-312,x+4,-312,x+8,-90);
         poly(g,rust,x-70,-240,x+75,-247,x+68,-239,x-70,-232);
-        g.strokeStyle=dark;g.lineWidth=2.5;
-        g.beginPath();g.moveTo(x-91,-95);g.lineTo(x,-298);g.lineTo(x+103,-95);g.stroke();
-        poly(g,light,x,-310,x+66,-289,x+48,-279,x,-284);
+        g.beginPath();g.moveTo(x-91,-95);g.lineTo(x,stayY);g.lineTo(x+103,-95);g.stroke();
+        poly(g,light,x+2,-309,x+66,-289,x+48,-279,x+2,-284);
       }
-      g.beginPath();g.moveTo(-225,-295);g.quadraticCurveTo(10,-163,176,-294);g.stroke();
       for(let i=0;i<30;i++){
         const x=rand()*570-285;
         poly(g,'#21414a',x,-91,x+rand()*12,-107-rand()*21,x+8,-90);

@@ -260,6 +260,16 @@ const aquariumReef=(()=>{
       poly(g,palette[i%3],x-b,y,k-b,y-len*.55,k+n,y-len,k+b,y-len*.53,x+b,y);
     }
   }
+  // Interpolate a drawn ridge with increasing x coordinates.
+  function edgeHeight(edge,x){
+    for(let i=2;i<edge.length;i+=2){
+      if(x<=edge[i]){
+        const t=Math.max(0,(x-edge[i-2])/(edge[i]-edge[i-2]));
+        return edge[i-1]+t*(edge[i+1]-edge[i-1]);
+      }
+    }
+    return edge[edge.length-1];
+  }
   function landscape(g,f,place,w,h,rand,poly,dot,halo,mode){
     const u=Math.min(h/560,w/780),night=mode==='night';
     if(place===10){
@@ -267,19 +277,23 @@ const aquariumReef=(()=>{
       return;
     }
     if(place===9){
+      const rear=[0,.66*h,.32*w,.71*h,.67*w,.65*h,w,.68*h];
+      const sand=[0,.74*h,.34*w,.77*h,.79*w,.71*h,w,.73*h];
       for(let i=0;i<240;i++){
-        const x=w*rand(),y=h*(.68+.06*sin(x/w*9));
-        poly(g,'#0e62698c',x-11*u,y+70*u,x,y-80*rand()*u,x+10*u,y+70*u);
+        const x=w*rand(),y=edgeHeight(rear,x);
+        poly(g,'#0e62698c',x-11*u,y+18*u,x,y-80*rand()*u,x+10*u,y+18*u);
       }
-      poly(g,night?'#245064':'#5cb9a6',0,.66*h,.32*w,.71*h,.67*w,.65*h,w,.68*h,w,h,0,h);
-      poly(g,night?'#386578':'#9ed0af',0,.74*h,.34*w,.77*h,.79*w,.71*h,w,.73*h,w,h,0,h);
+      poly(g,night?'#245064':'#5cb9a6',...rear,w,h,0,h);
+      poly(g,night?'#386578':'#9ed0af',...sand,w,h,0,h);
       for(let i=0;i<140;i++){
-        const x=w*rand(),y=h*(.72+rand()*.28),l=u*rand()*65;
+        const x=w*rand(),lateral=rand(),l=u*rand()*65;
+        const surface=Math.max(edgeHeight(sand,x-l),edgeHeight(sand,x),edgeHeight(sand,x+l))+2*u;
+        const y=surface+lateral*(h-surface);
         poly(g,i%2?'#01625e27':'#ffffcb4d',x-l,y,x,y-2*u,x+l,y-u,x+.26*l,y+1.6*u);
       }
       for(let i=0;i<680;i++){
-        const x=w*rand(),y=h*(.74+.05*rand()),len=(.25+cos(x/w*7)**2)*u*(20+rand()*95);
-        poly(g,['#136756','#218473','#308c68','#57a56c'][i%4],x-4*u,y,x+len*.22,y-len,x+3*u,y);
+        const x=w*rand(),y=edgeHeight(sand,x)+u+rand()*.05*h,len=(.25+cos(x/w*7)**2)*u*(20+rand()*95);
+        poly(g,['#136756','#218473','#308c68','#57a56c'][i%4],x-2*u,y-3*u,x+len*.22,y-len,x+3*u,y-5*u,x,y);
       }
       if(g===f)blades(g,w,h,0,0,poly,0);
       return;
@@ -303,5 +317,5 @@ const aquariumReef=(()=>{
       }
     }
   }
-  return {landscape,blades,entries,ledges,build,walk,ledge,garden,shadow};
+  return {landscape,edgeHeight,blades,entries,ledges,build,walk,ledge,garden,shadow};
 })();
