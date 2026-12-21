@@ -47,6 +47,10 @@ static NSString *const sample =
     if(self.testing) [self poll];
 }
 - (void)poll {
+    if (self.polls % 15 == 10) {
+        [self.web evaluateJavaScript:@"JSON.stringify({url:location.href,ready:document.readyState,mode:document.body?.className,habitat:document.querySelector('.where')?.textContent,tank:document.querySelector('#tank')?.open,canvas:document.querySelector('.water')?.width,errors:window.reefErrors})"
+                  completionHandler:^(id state,NSError *error){ NSLog(@"Renderer state: %@",state ?: error); }];
+    }
     if (++self.polls>55) { NSLog(@"Timed out waiting for moving reef in %@",self.web.URL); exit(1); }
     [self.web evaluateJavaScript:sample completionHandler:^(id result,NSError *error) {
         if ([result isKindOfClass:NSString.class]) {

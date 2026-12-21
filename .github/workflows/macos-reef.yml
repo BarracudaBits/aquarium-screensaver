@@ -17,10 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build the desktop app and screen saver
+        id: build
         run: bash macos/build.sh
       - name: Test the running desktop aquarium
         run: build/macos/Reef.app/Contents/MacOS/Reef --test
       - name: Load the saver bundle, preview, stop and restart
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: build/macos/Reef.app/Contents/MacOS/Reef --preview-test
       - name: Keep rendered frames
         if: always()

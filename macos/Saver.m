@@ -1,4 +1,5 @@
 #import <ScreenSaver/ScreenSaver.h>
+#define BBReefResources BBPreviewResources
 #import "Reef.h"
 
 @interface BBReefSaver : ScreenSaverView
