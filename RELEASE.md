@@ -1,12 +1,18 @@
-# Barracuda Bits Aquarium 1.0.1 for Windows
+## What's new
 
-The hermit crab in the coral reef now walks faster, follows a curved path when turning, and moves its legs in time with its steps. When it retreats, its legs and claws fold at the joints and its shell covers its body. The animation also appears in the desktop aquarium.
+- Seahorses grip a mangrove root or a swaying seagrass blade. Their curled tails stay attached as the current changes.
+- At the shipwreck, snappers swim behind the hull for shelter and emerge as the current subsides. Shore crabs follow the seabed, disappear behind foreground rocks and gradually burrow into sand.
+- The deep sea has drifting particles and a gliding anglerfish. Other habitats gain updated scenery, animal models and fins.
+- Watch reef cleaning visits and other habitat encounters during a tour. Christmas Cove is available from November 1 through December 31.
 
-Explore 13 underwater habitats, watch for rare visitors and photograph marine life. Use the desktop aquarium to keep a field journal, or choose a quiet screensaver tour for your monitor.
+## Downloads
 
-- **Installer** · Download `BarracudaBitsAquarium-Setup-1.0.1-x64.exe` for the Start menu entries and Windows screen saver integration. Open **Screen Saver Settings**, choose **Barracuda Bits Aquarium**, then **Preview**.
-- **Portable** · Extract the complete ZIP. Launch the EXE for interactive use or double-click the SCR for a full-screen test. The saver waits for the opening click to finish before tracking input.
-- **Requirements** · Windows 10 version 2004 or later, or Windows 11, x64, with .NET Framework 4.8 and WebView2 Evergreen. The installer can download the runtime if needed. The binaries are unsigned.
-- **Verification** · Compare your download with the corresponding entry in `SHA256SUMS.txt`.
+| Platform | Package | How to use it |
+| --- | --- | --- |
+| Windows 10 and 11 (x64) | [Windows installer](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/BarracudaBitsAquarium-Setup-1.1.0-x64.exe) | Installs the desktop aquarium and adds it to Windows Screen Saver Settings. |
+| Windows 10 and 11 (x64) | [Portable ZIP](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/BarracudaBitsAquarium-Portable-1.1.0-x64.zip) | Extract the entire folder. Open the EXE for desktop mode or the SCR for a full-screen preview. |
+| Linux (Debian package) | [Linux DEB](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/barracuda-aquarium_1.1.0_all.deb) | Run `sudo apt install ./barracuda-aquarium_1.1.0_all.deb`. Desktop mode supports X11 and Wayland. XScreenSaver integration is available on X11. |
 
-Includes English and German interfaces and the deep-sea anglerfish application icon. Developed with AI assistance.
+Windows requires version 2004 or later, .NET Framework 4.8 and WebView2 Evergreen. The installer can fetch WebView2. The Windows binaries are unsigned. The Linux package uses GTK 3 and WebKitGTK 4.1.
+
+[SHA-256 checksums for all three downloads](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/SHA256SUMS.txt) · [Installation guide](https://github.com/BarracudaBits/aquarium-screensaver/blob/v1.1.0/README.md#installation)

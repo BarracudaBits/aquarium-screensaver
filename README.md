@@ -1,15 +1,15 @@
 ![Barracuda Bits Aquarium — animated screensaver and interactive desktop aquarium](docs/banner-rounded.svg)
 
 <p align="center">
-  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases"><img alt="Release v1.0.1" src="https://img.shields.io/badge/release-v1.0.1-087e87?style=flat-square"></a>
-  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/tag/windows-v1.0.1"><img alt="Windows 10 and 11, x64 release" src="https://img.shields.io/badge/Windows_10_%2F_11-x64-1675bf?style=flat-square"></a>
-  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/tag/linux-v1.0.1"><img alt="Linux DEB release" src="https://img.shields.io/badge/Linux-DEB-1675bf?style=flat-square"></a>
+  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases"><img alt="Release v1.1.0" src="https://img.shields.io/badge/release-v1.1.0-087e87?style=flat-square"></a>
+  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/tag/v1.1.0"><img alt="Windows 10 and 11, x64 release" src="https://img.shields.io/badge/Windows_10_%2F_11-x64-1675bf?style=flat-square"></a>
+  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/tag/v1.1.0"><img alt="Linux DEB release" src="https://img.shields.io/badge/Linux-DEB-1675bf?style=flat-square"></a>
   <img alt="English and German" src="https://img.shields.io/badge/Language-EN_%2F_DE-486581?style=flat-square">
   <a href="LICENSE"><img alt="Code license: MIT" src="https://img.shields.io/badge/Code_license-MIT-087e87?style=flat-square"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/tag/windows-v1.0.1">Download for Windows</a> &nbsp; · &nbsp;
-  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/tag/linux-v1.0.1">Download for Linux</a><br><br>
+  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/BarracudaBitsAquarium-Setup-1.1.0-x64.exe">Download for Windows</a> &nbsp; · &nbsp;
+  <a href="https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/barracuda-aquarium_1.1.0_all.deb">Download for Linux</a><br><br>
   <a href="https://barracudabits.de/aquarium">Try the web aquarium</a> &nbsp; · &nbsp;
   <a href="#installation">Installation</a> &nbsp; · &nbsp;
   <a href="#build-from-source">Build from source</a>
@@ -70,7 +70,7 @@ The tour also visits the [coral reef](docs/habitat-0.jpg), mangroves, an underwa
 
 ### Windows
 
-1. Download the [Windows installer](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/windows-v1.0.1/BarracudaBitsAquarium-Setup-1.0.1-x64.exe) and open it.
+1. Download the [Windows installer](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/BarracudaBitsAquarium-Setup-1.1.0-x64.exe) and open it.
 2. Run setup with administrator rights. If required, setup downloads the Microsoft WebView2 Evergreen Runtime.
 3. Open **Screen Saver Settings** from the last setup page or search Windows for **Change screen saver**.
 4. Select **Barracuda Bits Aquarium**, choose **Settings**, then **Preview**. Set your wait time and sign-in preference in Windows and select **Apply**.
@@ -78,16 +78,16 @@ The tour also visits the [coral reef](docs/habitat-0.jpg), mangroves, an underwa
 
 **Requirements** · Windows 10 version 2004 (build 19041) or later, or Windows 11, x64, .NET Framework 4.8 and [WebView2 Evergreen](https://developer.microsoft.com/microsoft-edge/webview2/). Use a current runtime. The application and installer are unsigned. The build writes SHA-256 checksums to `dist/SHA256SUMS.txt`.
 
-**Portable** · Extract the ZIP from the build’s `dist` folder into one folder and open `BarracudaBitsAquarium.exe`. To test the screensaver, run `.\BarracudaBitsAquarium.scr /s` in PowerShell. Use `/c` to configure it. Keep the launcher and its neighboring files together. Use Setup for Windows integration.
+**Portable** · Extract the [portable ZIP](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/BarracudaBitsAquarium-Portable-1.1.0-x64.zip) into one folder and open `BarracudaBitsAquarium.exe`. To test the screensaver, run `.\BarracudaBitsAquarium.scr /s` in PowerShell. Use `/c` to configure it. Keep the launcher and its neighboring files together. Use Setup for Windows integration.
 
 **Uninstall** · Select a different screen saver or **None** in Windows, then remove Barracuda Bits Aquarium from Installed apps. Personal data stays in your profile.
 
 ### Linux
 
-Download [the Debian package](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/linux-v1.0.1/barracuda-aquarium_1.0.1_all.deb). In the download directory, run:
+Download [the Debian package](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/barracuda-aquarium_1.1.0_all.deb). In the download directory, run:
 
 ```sh
-sudo apt install ./barracuda-aquarium_1.0.1_all.deb
+sudo apt install ./barracuda-aquarium_1.1.0_all.deb
 ```
 
 Open **Barracuda Bits Aquarium** from your application menu or run `barracuda-aquarium`. Configure the screensaver with `barracuda-aquarium --settings`. The desktop supports X11 and Wayland. The screensaver requires an X11 session with XScreenSaver. The package uses the distribution's GTK 3 and WebKitGTK 4.1 libraries. Tested on Ubuntu 24.04 x64.

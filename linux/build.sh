@@ -14,4 +14,4 @@ install -Dm644 web/aquarium.png "$pkg/usr/share/icons/hicolor/512x512/apps/barra
 install -Dm644 linux/barracuda-aquarium.xml "$pkg/usr/share/xscreensaver/config/barracuda-aquarium.xml"
 install -m644 LICENSE ASSETS.md "$pkg/usr/share/doc/barracuda-aquarium/"
 install -m644 linux/control "$pkg/DEBIAN/control"
-dpkg-deb --root-owner-group --build "$pkg" dist/barracuda-aquarium_1.0.1_all.deb
+dpkg-deb --root-owner-group --build "$pkg" dist/barracuda-aquarium_1.1.0_all.deb

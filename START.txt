@@ -1,4 +1,4 @@
-BARRACUDA BITS AQUARIUM 1.0.1
+BARRACUDA BITS AQUARIUM 1.1.0
 Windows 10 version 2004 or later and Windows 11, x64
 Microsoft WebView2 Evergreen Runtime + .NET Framework 4.8
 

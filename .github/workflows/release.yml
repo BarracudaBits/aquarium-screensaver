@@ -1,7 +1,7 @@
 name: Package and verify Aquarium
 on:
   push:
-    branches: [main, release/1.0.1]
+    branches: [main]
     paths:
       - 'RELEASE.md'
       - '.github/workflows/release.yml'
@@ -26,7 +26,7 @@ jobs:
       - name: Test the packaged SCR preview twice
         shell: pwsh
         run: |
-          Expand-Archive -LiteralPath 'dist/BarracudaBitsAquarium-1.0.1-x64.zip' -DestinationPath '.build/unpacked'
+          Expand-Archive -LiteralPath 'dist/BarracudaBitsAquarium-Portable-1.1.0-x64.zip' -DestinationPath '.build/unpacked'
           foreach ($script in 'aquarium-models.js','aquarium-reef.js') {
             $source = (Get-FileHash "web/js/$script").Hash
             if ((Get-FileHash ".build/unpacked/web/js/$script").Hash -ne $source) { throw "Packaged script differs: $script" }
@@ -44,7 +44,7 @@ jobs:
           path: dist/
   publish:
     needs: [windows, linux]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish Aquarium 1.0.1 for Windows and Linux')
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Publish Aquarium 1.1.0 for Windows and Linux'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -54,24 +54,17 @@ jobs:
         with:
           pattern: '*-downloads'
           path: downloads
-      - name: Publish the two tested packages
+      - name: Publish the verified Windows and Linux packages together
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           for platform in windows linux; do
-            tag="$platform-v1.0.1"
-            folder="downloads/$platform-downloads"
-            (cd "$folder" && sha256sum -c SHA256SUMS.txt)
-            notes=RELEASE.md
-            if [[ "$platform" == linux ]]; then notes=linux/RELEASE.md; fi
-            if gh release view "$tag" >/dev/null 2>&1; then
-              echo "Release $tag already exists; verifying published files"
-              verify=$(mktemp -d)
-              gh release download "$tag" --dir "$verify"
-              (cd "$verify" && sha256sum -c SHA256SUMS.txt)
-              cmp "$folder/SHA256SUMS.txt" "$verify/SHA256SUMS.txt"
-            else
-              gh release create "$tag" "$folder"/* --target "$GITHUB_SHA" --title "Aquarium 1.0.1 for ${platform^}" --notes-file "$notes"
-            fi
+            (cd "downloads/$platform-downloads" && sha256sum --check SHA256SUMS.txt)
           done
+          mkdir combined
+          cp downloads/windows-downloads/{BarracudaBitsAquarium-Setup-1.1.0-x64.exe,BarracudaBitsAquarium-Portable-1.1.0-x64.zip} combined/
+          cp downloads/linux-downloads/barracuda-aquarium_1.1.0_all.deb combined/
+          (cd combined && sha256sum BarracudaBitsAquarium-Setup-1.1.0-x64.exe BarracudaBitsAquarium-Portable-1.1.0-x64.zip barracuda-aquarium_1.1.0_all.deb > SHA256SUMS.txt)
+          gh release create v1.1.0 combined/* --target "$GITHUB_SHA" --latest \
+            --title "Barracuda Bits Aquarium 1.1.0" --notes-file RELEASE.md

@@ -2,8 +2,8 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
-$version='1.0.1'
-$base="BarracudaBitsAquarium-$version-x64"
+$version='1.1.0'
+$base="BarracudaBitsAquarium-Portable-$version-x64"
 if(Test-Path '.build\release'){throw 'Use a clean checkout or move the previous .build\release folder first.'}
 New-Item -ItemType Directory -Force -Path '.build\release','dist' | Out-Null
 function Get-PinnedPackage($id,$ver,$name,$hash){
