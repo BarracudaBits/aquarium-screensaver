@@ -2,6 +2,8 @@
 // compound keys so earlier photos survive upgrades and repeated sightings.
 function aquariumJournal({el,page,cross,book,seen,records,finds,names,habitatName,stamp,watermark,commit}){
   const behaviour={
+    lee:['Im Strömungsschatten','Sheltering from the current'],
+    cleaning:['An der Putzerstation','At the cleaning station'],
     hide:['Im Versteck','Hiding'],pair:['Gemeinsames Gleiten','Gliding in pairs'],drift:['Mit der Strömung','Riding the current'],
     feeding:['Futtersuche','Feeding'],school:['Im Schwarm','Schooling'],camo:['Tarnung','Camouflage'],
     explore:['Erkundung','Exploring'],rest:['Nachtruhe','Night rest'],shelter:['Rückzug ins Riff','Reef shelter'],

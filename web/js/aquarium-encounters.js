@@ -95,5 +95,69 @@ const aquariumEncounters=(()=>{
         scale:.87-i*.1,alpha:.79*silver,hunters});
     }
   }
-  return {names,eventNames,eventOptions,guests,belongsTo,residentIds,identify,stage,school};
+  // Only existing residents take part. Each habitat visit owns its own scene.
+  function cleaningStation(){
+    let next=0, client=null, shrimp=null, side=1, until=0, cleaning=false;
+    function finish(now){
+      if(shrimp){shrimp.cleaning=false;shrimp.client=null}
+      shrimp=client=null;cleaning=false;
+      next=now+38+Math.random()*34;
+    }
+    function reset(now){finish(now);next=now+9+Math.random()*9}
+    function update(group,now,w,h,unit,day,room){
+      if(client&&(client.target||client.shelterUntil>now||!day||now>=until))finish(now);
+      if(!client&&now>=next&&day&&room){
+        next=now+3;
+        const host=group.find(a=>a.id===19&&a.floor&&a.hide<.45);
+        if(!host)return;
+        let best=340*unit;
+        for(const a of group){
+          if(![1,2].includes(a.id)||a.shoal||a.passage||a.target||a.shelterUntil>now||a.next>now)continue;
+          const d=Math.hypot((a.x-host.x)*w,(a.y-host.y)*h);
+          if(d<best){best=d;client=a}
+        }
+        if(client){
+          shrimp=host;shrimp.client=client;client.cleanerLedge=host;
+          side=client.x<host.x?-1:1;until=now+19;
+        }
+      }
+      if(!client)return;
+      const aim=goal(client,w,h,unit);
+      if(!cleaning&&Math.hypot((aim.x-client.x)*w,(aim.y-client.y)*h)<15*unit){
+        cleaning=shrimp.cleaning=true;until=now+5;
+      }
+    }
+    function goal(a,w,h,unit){
+      if(a!==client||!client)return null;
+      // The client presents its lower flank just above the moving antennae.
+      return {x:shrimp.x+side*15*a.scale*unit/w,y:shrimp.y-22*a.scale*unit/h,face:-side};
+    }
+    return {reset,update,goal,owns:a=>a===client,active:()=>!!client,serving:()=>cleaning};
+  }
+  function respondToWreckCurrent(a,flow,dt){
+    if(a.id!==30||a.shoal)return;
+    const previous=a.leeFlow||0;
+    // Return to open water at different rates as the flow subsides.
+    const response=Math.abs(flow)>Math.abs(previous)?1.8:.25+.2*(1+sin(a.offset));
+    a.leeFlow=previous+(flow-previous)*(1-Math.exp(-response*dt));
+  }
+  function wreckShelter(a,w,h,sites,time){
+    const flow=a.leeFlow||0;
+    if(a.id!==30||a.shoal||a.passage||a.target)return null;
+    // Spread along the sheltered flank; leave room for the entire school near either edge.
+    const dir=Math.sign(flow);
+    const threshold=.09+.10*(.5+.5*sin(a.offset));
+    const weight=Math.min(1,Math.max(0,(Math.abs(flow)-threshold)*2.1));
+    if(!weight)return null;
+    const site=sites.find(p=>p.side===dir);
+    if(!site)return null;
+    const reach=1.95*site.r, margin=w*.14;
+    const center=Math.max(margin+reach,Math.min(w-margin-reach,site.x-1.6*dir*site.r));
+    const sway=sin(time*.36+a.offset);
+    const x=center+reach*(a.leePosition??0)+site.r*.28*sway;
+    // Follow the slope of the deck to a point inside the hull silhouette.
+    const y=site.y+site.r*(1.04+.17*cos(time*.28+a.offset))-.129*(x-site.x);
+    return {x:x/w,y:y/h,face:-dir,weight};
+  }
+  return {names,eventNames,eventOptions,guests,belongsTo,residentIds,identify,stage,school,cleaningStation,respondToWreckCurrent,wreckShelter};
 })();

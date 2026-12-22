@@ -18,7 +18,7 @@ const aquariumReef=(()=>{
     [[19,.21],[17,.72]],[[18,.34],[20,.73]],[],[[20,.18],[21,.74]],[[19,.30],[21,.81]],[],
     [[20,.26],[22,.71]],[],[[19,.27]],[[22,.21],[18,.7],[22,.81]],[],[[21,.23],[20,.76]]
   ];
-  function build(id,{point,tri,hull,oval,fin,cable,eyes}){
+  function build(id,{point,tri,hull,oval,fin,cable,eyes,flankDepth,skinFin,forkTail,blade}){
     const ink=0x071e32,cream=0xffefbf;
     if(id===23||id===24){
       const cow=id===23,back=cow?0x768487:0x36688a,side=cow?0xa9b8ae:0x70b0ca;
@@ -35,18 +35,33 @@ const aquariumReef=(()=>{
       eyes(cow?26:24,cow?0:1,cow?8.7:6.5,1.26,0x81d0dd);
     }else if(id===25||id===26){
       const shark=id===25,blue=shark?0x1d4b8b:0x1d8897;
-      hull(shark?[[-42,0,0],[-38,1.9,1.6],[-34,2.3,2],[-25,3,3],[-17,4.8,4.5],[-9,6.3,6],[10,8,7],[23,7,6],[34,4,4],[45,0,0,1]]:
-        [[-21,0,0],[-16,2,2],[0,6,5],[12,5,4],[19,3,3],[23,0,0]],
-        (i,v)=>v<-.32?blue:v<0?0x5caad0:v<.4?0xbbebf4:0xf2f9ee,10);
-      fin(blue,shark?0x28598f:0x3f7b9d,shark?[[-31,0,0],[-44,-10,0],[-55,-19,0],[-46,-3,0],[-42,2,0],[-35,1,0]]:
-        [[-16,-1,0],[-27,-8,0],[-22,0,0],[-27,8,0],[-16,1,0]]);
-      fin(blue,0x4c93ac,shark?[[-12,-2,0],[-10,-10,0],[-11,-19,0],[-6,-16,0],[4,-3,0]]:[[-6,-4,0],[-4,-10,0],[4,-5,0]]);
+      const sections=shark?[[-42,0,0],[-38,1.9,1.6],[-34,2.3,2],[-25,3,3],[-17,4.8,4.5],[-9,6.3,6],[10,8,7],[23,7,6],[34,4,4],[45,0,0,1]]:
+        [[-21,0,0],[-16,2,2],[0,6,5],[12,5,4],[19,3,3],[23,0,0]];
+      hull(sections,(i,v)=>v<-.32?blue:v<0?0x5caad0:v<.4?0xbbebf4:0xf2f9ee,10);
+      if(shark)fin(blue,0x28598f,[[-31,0,0],[-44,-10,0],[-55,-19,0],[-46,-3,0],[-42,2,0],[-35,1,0]]);
+      else forkTail(-17,10,8,0x3f7b9d,.48);
+      if(shark){
+        skinFin(false,[[-17,0,0],[-9,9.8,2.6],[10,0,0]],0x326c9f);
+        skinFin(false,[[-34,0,0],[-25,3.8,1.9],[-17,0,0]],0x315e86);
+      }
+      else skinFin(false,[[-16,0,0],[0,4.6,4],[12,0,0]],0x498fa9);
       if(shark)fin(blue,0x356896,[[-32,0,0],[-39,7,0],[-47,12,0],[-43,-.5,0],[-37,-1,0]]);
       if(!shark)for(const d of [-1,1])fin(0x527f98,0xb6d5dc,[[10,1,3.6*d],[6,1,5.4*d],
         [0,3,7*d],[-1,4.7,7.5*d],[3,5,7*d],[9,2.8,3.6*d]],1);
       if(shark)for(const d of [-1,1]){
-        fin(blue,0x588aaa,[[17,1,d*3],[7,2,d*3],[-4,7,d*24],[-15,10,d*34],[0,8,d*25],[12,4,d*13]]);
-        for(let i=0;i<4;i++)cable([[17+i*1.7,-2,6.72*d],[16+i*1.7,2,d*6.66]],.42,ink);
+        // Swept pectorals. The first section sits inside the flank; the last closes at the tip.
+        const finRows=[
+          [[17,1,4*d],[8,3,4*d]],
+          [[14,1.3,11*d],[5,4.6,11*d]],
+          [[8,3,19*d],[.8,6,19*d]],
+          [[-.5,5,24*d],[-4.8,6.6,24*d]],
+          [[-7.5,6.2,26*d],[-7.5,6.2,26*d]]
+        ];
+        blade(blue,0x588aaa,finRows,[0,-1,0],.85,1);
+        for(let i=0;i<5;i++){
+          const x=14.5+i*2.15;
+          cable([[x,-2,d*flankDepth(sections,x,-2,10)],[x-1,2,d*flankDepth(sections,x-1,2,10)]],.42,ink);
+        }
       }
       eyes(shark?31:16,-.6,shark?4.65:3.3,shark?1.18:1.75,0xfce6ad);
     }else if(id===17||id===20){
@@ -77,7 +92,7 @@ const aquariumReef=(()=>{
       for(let i=0;i<10;i++){
         tri(top,rim[i],rim[(i+1)%10],i%2?0xfa9852:0xde5747);
         tri(base,rim[(i+1)%10],rim[i],0x913854);
-        if(i%2===0)for(let j=1;j<=3;j++)oval(0xffcd86,j*6*cos(i*PI/5),-6+j*1.6,j*6*sin(i*PI/5),1,.8,1,25,5);
+        if(i%2===0)for(let j=1;j<=3;j++)oval(0xffcd86,j*6*cos(i*PI/5),-5.65+j*1.6,j*6*sin(i*PI/5),1,.88,1,25,5);
       }
     }else if(id===19){
       hull([[-24,0,0,7],[-17,4,3,4],[-8,5,4,-1],[5,7,6,-3],[14,5,5,-4],[23,0,0,-7]],(i,v)=>v<-.84?cream:v<0?0xf14b44:0xffb555,10);
@@ -89,6 +104,8 @@ const aquariumReef=(()=>{
       }
     }else if(id===21){
       hull([[-37,0,0,19],[-31,5,4,14],[-16,8,6,9],[-9,9,7,1],[1,10,8,-6],[13,10,8,-10],[22,7,6,-10],[31,3,3,-8],[32,0,0,-8]],(i,v)=>v>.4?0xd4e695:v<-.45?0x9aca77:0x4f976d,12);
+      // Low continuous fold follows the moray's curved back down to the tail.
+      skinFin(false,[[-37,0,0],[-31,1.5,1],[-16,3,1],[-9,3.4,1],[1,2.2,.5],[13,0,0]],0x648e64);
       eyes(18,-12,6,2.4,0xffcb63);
       for(const d of [-1,1]){
         cable([[12,-5,d*7],[21,-4,d*6],[31,-7,d*2]],.94,ink,27);
@@ -103,121 +120,158 @@ const aquariumReef=(()=>{
       for(const d of [-1,1])fin(0xda9453,0xffd791,[[-1,-17,4.8*d],[-4,-18,6*d],
         [-7,-17,8*d],[-7,-14,8*d],[-4,-13,6.8*d],[-1,-15,4.8*d]],1,.45);
       fin(0xe78042,cream,[[-5,-18,0],[-7,-28,0],[-2,-25,0],[1,-28,0],[5,-20,0]]);
-      fin(0xea714a,0xffdc77,[[-6,-6,0],[-15,-4,0],[-12,6,0],[-4,8,0]],29);
+      const fan=[[-6,-6,-4,8],[-10,-6,-8,7.5],[-13,-5,-11,6.6],[-15,-3,-12.5,4.7]]
+        .map(([x,y,bx,by])=>[[x,y,0],[bx,by,0]]);
+      blade(0xea714a,0xffdc77,fan,[0,0,1],.84,29);
       for(const d of [-1,1])for(let i=0;i<5;i++)cable([[-6,i*3-5,d*3],[1,i*3-4,d*5]],.7,cream,0);
     }
   }
-  function walk(a,group,now,dt,w,h,unit,flow){
+  const bankInset=(origin,u)=>(5+5*cos(origin*37)**2)*u;
+  function footHeight(a,x,ground,u){
+    // Use the rendered bank at the animal's feet, a little inside the edge.
+    const inset=bankInset(a.origin,u),bed=edgeHeight(ground,x)+inset;
+    if(a.id!==17&&a.id!==20)return bed;
+    let foot=bed;
+    for(const stone of ground.stones||[]){
+      if(Math.abs(stone.burial-inset)>3*u||x<=stone.left||x>=stone.right)continue;
+      const t=(x-stone.left)/(stone.right-stone.left);
+      const ridge=t<stone.split?t/stone.split:t<.71?1-.32*(t-stone.split)/(.71-stone.split):.68*(1-t)/.29;
+      const top=stone.yl+(stone.yr-stone.yl)*t-stone.rise*ridge;
+      const contact=Math.min(1,t/.12,(1-t)/.12);
+      foot=Math.min(foot,bed+(top+2*u-bed)*contact);
+    }
+    return foot;
+  }
+  function crawl(a,now,dt,w,u,sites,alarmed,sandSites){
+    const hermit=a.id===17;
+    if(!a.route)a.route={next:a.x,restUntil:now+1.5,stops:0,previous:a.x,stride:0};
+    const route=a.route;
+    route.stride=0;
+    if(!dt||(!hermit&&a.burrow>0))return;
+    if(!hermit&&alarmed&&!route.seekingCover){
+      const cover=(sandSites?.length?sandSites:sites).filter(x=>x>.055&&x<.945&&Math.abs(x-a.origin)<.32);
+      if(cover.length){
+        route.previous=a.x;
+        route.next=cover.reduce((best,x)=>Math.abs(x-a.x)<Math.abs(best-a.x)?x:best);
+        route.seekingCover=true;route.restUntil=now;
+      }
+    }
+    if(!alarmed)route.seekingCover=false;
+    if(now<route.restUntil)return;
+    const minStep=Math.min(.09,42*u/w);
+    if(Math.abs(route.next-a.x)*w<1.5*u){
+      if(route.seekingCover)return;
+      // Stay within the local habitat. Pick among actual exposed stones or
+      // breaks in the basalt slope, favouring the current direction of travel.
+      const options=sites.filter(x=>x>.055&&x<.945&&Math.abs(x-a.origin)<(hermit?.49:.32)&&Math.abs(x-a.x)>minStep);
+      if(!options.length)return;
+      const turn=sin(a.offset+route.stops*2.39)>.62?-1:1;
+      const direction=(Math.sign(a.x-route.previous)||a.dir)*turn;
+      const reach=(hermit?135:73)*u/w*(1+.46*cos(route.stops*1.72+a.offset));
+      const cost=x=>Math.abs(Math.abs(x-a.x)-reach)+(Math.sign(x-a.x)===direction?0:.20);
+      route.previous=a.x;
+      route.next=options.reduce((best,x)=>cost(x)<cost(best)?x:best);
+      route.stops++;
+      route.restUntil=now+(hermit?2.8:1.6)+(1+sin(a.offset+route.stops*3.7))*(hermit?2.1:1.3);
+      return;
+    }
+    const distance=(route.next-a.x)*w,dir=Math.sign(distance);
+    const heading=hermit?(dir>0?0:PI):(a.crabBearing??PI*.5)+.15*dir;
+    const angle=Math.atan2(sin(heading-a.yaw),cos(heading-a.yaw));
+    a.yaw+=Math.sign(angle)*Math.min(Math.abs(angle),dt*(hermit?2.3:2.9));
+    const facing=hermit?Math.max(0,dir*cos(a.yaw)):1;
+    const speed=(hermit?11:16)*u*(1-a.hide)**2*facing;
+    route.stride=Math.min(Math.abs(distance),speed*dt);
+    a.x+=dir*route.stride/w;
+    a.dir=dir;
+    a.phase+=route.stride/((hermit?4:3)*u*a.scale);
+  }
+  function walk(a,group,now,dt,w,h,unit,flow,ground,sites){
     const t=now-a.entered,home=a.origin;
     const alertRadius=a.id===17?78:132;
-    const nearby=group.some(b=>!b.floor&&b.scale>1.45&&Math.hypot((b.x-a.x)*w,(b.y-a.y)*h)<unit*alertRadius);
-    const hide=nearby||sin(t*.19+a.offset)>(a.id===17?.977:.92);
-    a.hide+=(Number(hide)-a.hide)*(1-Math.exp(-dt*1.35));
+    const nearby=group.some(b=>b!==a.client&&!b.floor&&b.scale>1.45&&Math.hypot((b.x-a.x)*w,(b.y-a.y)*h)<unit*alertRadius);
+    const alarmed=!a.cleaning&&(nearby||(!a.client&&sin(t*.19+a.offset)>(a.id===17?.977:.92)));
+    const atCover=a.route?.seekingCover&&Math.abs(a.route.next-a.x)*w<2*unit;
+    const hide=alarmed&&(a.id!==20||atCover);
+    if(a.id===20){
+      const progress=Math.max(0,Math.min(1,(a.burrow??0)+dt*(hide?1/2.4:-1/3.4)));
+      a.burrow=progress;
+      a.hide=progress*progress*(3-2*progress);
+    }else a.hide+=(Number(hide)-a.hide)*(1-Math.exp(-dt*1.35));
     const k=unit*a.scale;
     a.behaviour=a.hide>.58&&[17,19,20,21].includes(a.id)?'hide':'explore';
-    if(a.id!==17)a.phase+=dt*(a.id===18?.15:a.id===22?1.1:a.id===21?.7:2.6);
+    if(a.id!==17&&a.id!==20)a.phase+=dt*(a.id===18?.15:a.id===21?.7:2.6);
     const s=a.id===18?.009:.093,walk=sin(t*s+a.offset),dir=home<.5?1:-1;
     const offset=Math.min(.096,52*unit/w);
-    a.x=home+offset*walk;
-    a.y=a.base-11*k/h;
-    if(a.id===17){
-      // Round the ends of the ledge on a narrow oval. Face along its tangent
-      // and advance the leg cycle by distance travelled, including in turns.
-      const speed=(1-a.hide)**2;
-      const step=.215*speed*dt;
-      const path=(a.walkPath??a.offset)+step;
-      a.walkPath=path;
-      const dx=cos(path),dz=.30*sin(path);
-      a.x=home+offset*sin(path);
-      a.y-=cos(path)*offset*w*.30*.22/h;
-      a.dir=dx<0?-1:1;
-      a.yaw=Math.atan2(dz,dx);
-      a.phase+=step*offset*w*Math.hypot(dx,dz)/(4*k);
+    if(a.id!==17&&a.id!==20)a.x=home+offset*walk;
+    a.y=-11*k/h;
+    if(a.id===17||a.id===20){
+      crawl(a,now,dt,w,unit,sites,alarmed,ground.sandSites);
+      if(a.id===20)a.y+=a.hide*42*k/h;
     }else if(a.id===18){
-      a.y=a.base-3*k/h;a.yaw=t*.014;
+      a.y=-3*k/h;a.yaw=t*.014;
     }else if(a.id===19){
       a.y-=k*(9+6*sin(1.3*t))/h;
+      if(a.cleaning){a.phase+=dt*1.6;a.behaviour='cleaning'}
       a.y+=a.hide*34*k/h;
-    }else if(a.id===20){
-      a.yaw=PI*.5+.29*cos(.5*t);a.y+=a.hide*25*k/h;
+
     }else if(a.id===21){
-      a.x=home+dir*(.48-a.hide)*offset*.62;a.y=a.base-(11-39*a.hide+5*walk)*k/h;
+      a.x=home+dir*(.48-a.hide)*offset*.62;a.y=-(11-39*a.hide+5*walk)*k/h;
       a.angle=-.24+.12*sin(t*.71);
-    }else if(a.id===22){
-      a.x=home+offset*(.13*sin(t*.92)+.54*flow);
-      a.angle=.16*sin(t*.92)+.25*flow;
-      a.y=a.base-(54+4*sin(t*.54))*k/h;a.behaviour='drift';
     }
+    a.base=footHeight(a,a.x*w,ground,unit)/h;
+    a.y+=a.base;
   }
-  function ledge(g,a,w,h,u,poly,front){
-    const x=w*a.origin,y=h*a.base,r=Math.min(.17*w,94*u);
-    g.save();g.translate(x,y);
-    if(a.meadow){
-      if(!front){
-        poly(g,'#0e605961',-r,4*u,-.47*r,-3*u,.65*r,-3*u,r,3*u,.34*r,9*u);
-        for(let i=0;i<8;i++){
-          const px=sin(i*71)*r*.85,py=cos(i*13)*u*6;
-          poly(g,i%2?'#277e6c':'#95b688',px-6*u,py,px-2*u,py-5*u,px+6*u,py-2*u,px+8*u,py);
+  function holdSeahorse(a,t,dt,w,h,u,flow,ground,place,mesh){
+    const rootX=a.origin*w,rootY=footHeight(a,rootX,ground,u),side=a.origin<.5?-1:1;
+    const meadow=place===9;
+    const bend=meadow?meadowBend(a.origin,.75,t,flow):0;
+    a.gripX=rootX+u*(meadow?side*6+31*bend:side*13);
+    a.gripY=rootY-u*(meadow?34-3*bend*bend:31);
+    a.phase+=dt*1.1;
+    a.angle=.12*sin((t-a.entered)*.92+a.offset)+flow*(meadow?.22:.13);
+    a.behaviour='drift';a.base=rootY/h;
+    // Rotate the animal about its grip. The curl and the plant now share one point.
+    const actor=mesh(a);
+    actor.x=actor.y=0;
+    const [dx,dy]=aquariumModels.seahorseGrip(actor);
+    a.x=(a.gripX-dx)/w;a.y=(a.gripY-dy)/h;
+  }
+  function refuge(g,a,w,h,u,ground,t,flow,poly,place){
+    const x=w*a.origin,y=footHeight(a,x,ground,u);
+    if(a.id===21){
+      const d=a.origin<.5?1:-1;
+      g.save();g.translate(x,y);g.scale(u*d,u);
+      poly(g,'#0a1d2b',-26,1,-17,-4,2,-3,13,-1,22,-2,9,3,-8,5);
+      g.restore();
+    }
+    if(a.id===22&&Number.isFinite(a.gripX)){
+      const side=a.origin<.5?-1:1;
+      const gx=(a.gripX-x)/u,gy=(a.gripY-y)/u;
+      g.save();g.translate(x,y);g.scale(u,u);
+      if(place===9){
+        const bend=meadowBend(a.origin,.75,t,flow);
+        // Flat, pointed ribbons with separate feet and the meadow's shared sway.
+        for(const [root,height,lean,width,color] of [[-5,46,-16,2.4,'#19695e'],[4,53,18,2,'#227d6d']]){
+          const tip=root+lean*side+height*bend;
+          const mid=root+(tip-root)*.32;
+          poly(g,color,root-width,1,mid-width*.7,-height*.55,tip,-height,mid+width*.7,-height*.55,root+width,1);
         }
+        const mid=gx*.33;
+        poly(g,'#398b76',-2.6,1,mid-2,-17,gx-1.15,gy,gx+3*side+5*bend,gy-10,
+          gx+1.15,gy,mid+2,-17,2.6,1);
+      }else{
+        // A forked, exposed root with both feet in the bank and a short woody spur.
+        g.scale(side,1);
+        const grip=gx*side;
+        poly(g,'#35483f',-30,2,-23,-10,-15,-19,-6,-22,3,-20,12,-10,20,2,
+          14,2,7,-8,0,-15,-8,-16,-15,-12,-23,2);
+        poly(g,'#655f49',-26,-4,-16,-17,-6,-22,3,-20,0,-18,-8,-18,-16,-14);
+        poly(g,'#58604b',-4,-18,3,-24,grip-1.45,gy,grip+3,gy-5,
+          grip+1.45,gy,6,-21,0,-16);
       }
-      g.restore();return;
+      g.restore();
     }
-    if(!front){
-      poly(g,'#082239',-1.55*r,h,-1.7*r,64*u,-r,8*u,-.63*r,-5*u,.63*r,-5*u,r,9*u,1.82*r,77*u,1.91*r,h);
-      poly(g,'#24596a',-r,8*u,-.63*r,-5*u,.63*r,-5*u,r,9*u,.19*r,16*u,-.33*r,12*u);
-      poly(g,'#173f54',-r,8*u,-.33*r,12*u,-.59*r,42*u);
-      // The moray's crevice lies entirely on the top facet of the ledge.
-      if(a.id===21){
-        poly(g,'#173f54',-.41*r,2*u,-.24*r,-4*u,.12*r,-3*u,.38*r,2*u,.16*r,6*u,-.16*r,7*u);
-        poly(g,'#0b293e',-.32*r,3*u,-.18*r,-u,.11*r,-u,.31*r,3*u,.09*r,6*u,-.19*r,6*u);
-      }
-    }else{
-      if(a.id===21){
-        // A low near rim hides the tail and the last edge of the retracted head.
-        poly(g,'#09223b',-1.25*r,h,-1.03*r,9*u,-.48*r,5*u,-.24*r,2*u,.09*r,5*u,.41*r,2*u,.91*r,4*u,1.22*r,h);
-        poly(g,'#173f54',-.48*r,5*u,-.24*r,2*u,.09*r,5*u,-.23*r,9*u);
-        poly(g,'#12394d',.09*r,5*u,.41*r,2*u,.64*r,3*u,.36*r,8*u);
-      }
-      const cover=[19,20].includes(a.id);
-      if(cover)poly(g,'#09223b',-1.25*r,h,-1.03*r,9*u,-.37*r,4*u,.26*r,10*u,.91*r,4*u,1.22*r,h);
-      poly(g,'#10354c',-.92*r,16*u,-.23*r,12*u,.28*r,17*u,-.34*r,44*u);
-      poly(g,'#0e3044',.16*r,22*u,.66*r,12*u,1.29*r,55*u,.67*r,81*u);
-      poly(g,'#061b32',-1.52*r,72*u,-.36*r,41*u,.37*r,53*u,.74*r,h,-1.74*r,h);
-      for(const d of [-1,1]){
-        const v=d*r;
-        poly(g,'#102e46',.52*v,22*u,.81*v,-4*u,v,-8*u,1.28*v,16*u,v,42*u);
-        poly(g,'#1c5162',.52*v,22*u,.81*v,-4*u,v,-8*u,.9*v,5*u);
-      }
-    }
-    g.restore();
-  }
-  function garden(g,a,u,w,h,t,flow,poly,dot){
-    const x=w*a.origin,y=h*a.base,r=Math.min(.17*w,94*u);
-    g.save();g.translate(x,y);
-    const tall=a.id===22;
-    const anemone=a.id===19||a.id===17;
-    for(const d of [-1,1]){
-      const root=d*r*(tall?.58:.99);
-      const n=anemone?15:9;
-      for(let j=0;j<n;j++){
-        const f=j/(n-1)-.5,p=j*7+d+x;
-        const length=u*(tall?76:anemone?31:21)*(.65+.44*cos(j*71)**2);
-        const wave=flow*(.46+.12*cos(p))+sin(t*.72+p)*.135+sin(.52*t+d)*.12;
-        const start=root+f*32*u,end=start+length*(f+wave);
-        const color=anemone?['#ec7b67','#cc5a6d','#ee9f79'][j%3]:['#098381','#146069','#29a49a'][j%3];
-        g.fillStyle=color;g.beginPath();g.moveTo(start-2*u,7*u);
-        g.quadraticCurveTo(start-wave*length*.38,-length*.48,end,-length);
-        g.quadraticCurveTo(start-wave*length*.38+6*u,-length*.48,start+2*u,7*u);g.fill();
-        if(anemone)dot(g,end,-length,1.8*u,'#ffcb94');
-      }
-    }
-    if(tall){
-      const bend=sin(t*.92)*.13+.54*flow;
-      const dx=bend*Math.min(.096*w,52*u);
-      g.strokeStyle='#55b487';g.lineWidth=3*u;g.beginPath();g.moveTo(0,0);
-      g.quadraticCurveTo(2*dx-18*u,-26*u,dx*1.35,-92*u);g.stroke();
-    }
-    g.restore();
   }
   function shadow(g,w,h,t,loc){
     const age=(t+loc*17)%137;
@@ -250,14 +304,41 @@ const aquariumReef=(()=>{
     g.quadraticCurveTo(-112,3+4*trail,-182,8*trail+2);
     g.closePath();g.fill();g.restore();
   }
+  // Centre and half-width of the sand channel in normalized meadow depth.
+  function channelCentre(depth){return .48+.16*sin(depth*PI*1.65-.76)}
+  function sandGap(x,depth){return Math.abs(x-channelCentre(depth))-(.045+.075*depth)}
+  // A slow wave crosses adjacent tufts; the current adds a sustained lean.
+  function meadowBend(x,depth,t,flow){
+    return (.066*sin(t*.79-x*8.6+depth*1.3)+.029*sin(t*.49-x*15-depth*2.7)+.29*flow)*(.66+.34*depth);
+  }
+  function drawMeadowGrass(g,patches,t,flow){
+    for(const patch of patches){
+      const bend=meadowBend(patch.pos,patch.depth,t,flow);
+      for(const blade of patch.leaves){
+        const {x,y,height,width,lean,color}=blade;
+        const offset=height*bend*blade.flex;
+        const mid=x+lean*.32+offset*.27;
+        g.fillStyle=color;g.beginPath();g.moveTo(x-width,y);
+        g.lineTo(mid-width*.64,y-height*.52);
+        g.lineTo(x+lean+offset,y-height);
+        g.lineTo(mid+width*.64,y-height*.52);g.lineTo(x+width,y);g.fill();
+      }
+    }
+  }
   function blades(g,w,h,t,flow,poly,dark){
     const u=Math.min(h/560,w/780),palette=dark>.5?['#093c47','#10605b','#248477']:['#054851','#10695e','#1a8970'];
-    for(let i=0;i<170;i++){
-      const x=w*(i+.33*sin(i))/169,y=h*(1.02+.023*sin(i*3));
-      const len=(56+52*cos(i*.35)**2+23*sin(i*1.33)+92*cos(x/w*PI)**10)*u;
-      const n=(sin(t*.72+i*.24)+flow*3)*len*.115;
-      const k=x+sin(i*17)*len*.32,b=3.7*u;
-      poly(g,palette[i%3],x-b,y,k-b,y-len*.55,k+n,y-len,k+b,y-len*.53,x+b,y);
+    for(let i=0;i<20;i++){
+      const centre=(i+.28*sin(i*8.2))/19;
+      if(sandGap(centre,1)<0)continue;
+      const foot=h*(1.027+.009*sin(i*2.7)),length=(68+45*cos(i*1.4)**2)*u;
+      const count=6+i%4,bend=meadowBend(centre,1,t,flow);
+      for(let j=0;j<count;j++){
+        const d=j/(count-1)-.5,x=w*centre+d*22*u;
+        const len=length*(.6+.4*cos(j*2.1+i)**2);
+        const sway=len*(bend+.022*sin(t*.72+i*.91+j*.13));
+        const tip=x+len*(d*.85+.08*sin(i)),mid=(x+tip)*.5+sway*.27,b=3.1*u;
+        poly(g,palette[(i+j)%3],x-b,foot,mid-b,foot-len*.54,tip+sway,foot-len,mid+b,foot-len*.53,x+b,foot);
+      }
     }
   }
   // Interpolate a drawn ridge with increasing x coordinates.
@@ -270,7 +351,7 @@ const aquariumReef=(()=>{
     }
     return edge[edge.length-1];
   }
-  function landscape(g,f,place,w,h,rand,poly,dot,halo,mode){
+  function landscape(g,f,place,w,h,rand,poly,dot,halo,mode,materials,meadow){
     const u=Math.min(h/560,w/780),night=mode==='night';
     if(place===10){
       for(let i=0;i<190;i++)dot(g,w*rand(),h*rand(),(.3+rand())*u,'#9bdeff5c');
@@ -279,24 +360,63 @@ const aquariumReef=(()=>{
     if(place===9){
       const rear=[0,.66*h,.32*w,.71*h,.67*w,.65*h,w,.68*h];
       const sand=[0,.74*h,.34*w,.77*h,.79*w,.71*h,w,.73*h];
+      const rearGrass=meadow?.rear??[],midGrass=meadow?.middle??[];
       for(let i=0;i<240;i++){
         const x=w*rand(),y=edgeHeight(rear,x);
-        poly(g,'#0e62698c',x-11*u,y+18*u,x,y-80*rand()*u,x+10*u,y+18*u);
+        if(sandGap(x/w,0)<=.012)continue;
+        const height=(18+80*rand())*u;
+        rearGrass.push({pos:x/w,depth:0,leaves:[{x,y:y+18*u,height,width:11*u,
+          lean:0,flex:.87+.16*cos(i*2.3),color:'#0e62698c'}]});
       }
+      if(!meadow)drawMeadowGrass(g,rearGrass,0,0);
       poly(g,night?'#245064':'#5cb9a6',...rear,w,h,0,h);
       poly(g,night?'#386578':'#9ed0af',...sand,w,h,0,h);
+      const channel=[];
+      for(const side of [-1,1])for(let i=0;i<=16;i++){
+        const depth=(side<0?i:16-i)/16;
+        const x=w*(channelCentre(depth)+side*(.053+.066*depth+.008*sin(depth*18+side)));
+        const edge=edgeHeight(sand,x);
+        channel.push(x,edge+(h-edge)*depth);
+      }
+      poly(g,night?'#89b1aa12':'#f4e3b72b',...channel);
+      if(materials){
+        const path=new Path2D();path.moveTo(channel[0],channel[1]);
+        for(let i=2;i<channel.length;i+=2)path.lineTo(channel[i],channel[i+1]);
+        path.closePath();materials.push({path,coarse:false});
+      }
       for(let i=0;i<140;i++){
         const x=w*rand(),lateral=rand(),l=u*rand()*65;
         const surface=Math.max(edgeHeight(sand,x-l),edgeHeight(sand,x),edgeHeight(sand,x+l))+2*u;
         const y=surface+lateral*(h-surface);
         poly(g,i%2?'#01625e27':'#ffffcb4d',x-l,y,x,y-2*u,x+l,y-u,x+.26*l,y+1.6*u);
       }
-      for(let i=0;i<680;i++){
-        const x=w*rand(),y=edgeHeight(sand,x)+u+rand()*.05*h,len=(.25+cos(x/w*7)**2)*u*(20+rand()*95);
-        poly(g,['#136756','#218473','#308c68','#57a56c'][i%4],x-2*u,y-3*u,x+len*.22,y-len,x+3*u,y-5*u,x,y);
+      // Plant each bank in receding patches. Draw the far patches first so
+      // their roots settle behind the nearest tufts.
+      const patches=[];
+      for(let i=0;i<83;i++){
+        const pos=rand(),depth=rand()*.83;
+        if(sandGap(pos,depth)<.014)continue;
+        const x=pos*w,edge=edgeHeight(sand,x);
+        const y=edge+depth*(h-edge);
+        patches.push({x,y,depth,len:(20+53*rand())*u*(.65+.65*depth),count:5+Math.floor(rand()*9),lean:(rand()-.38)*.7});
       }
+      patches.sort((a,b)=>a.y-b.y);
+      for(const {x,y,depth,len,count,lean} of patches){
+        const leaves=[];
+        g.fillStyle=night?'#123e4d59':'#528c764b';
+        g.beginPath();g.ellipse(x,y,len*.36,2.4*u,0,0,2*PI);g.fill();
+        for(let j=0;j<count;j++){
+          const side=j/(count-1)-.5,base=x+side*len*.83;
+          const foot=y+u*(2.5*sin(j*2.7)+3*side);
+          const height=(.43+.58*rand())*len;
+          leaves.push({x:base,y:foot,height,width:2*u,lean:height*(side*.64+lean),
+            flex:1+.16*sin(j*2.1),color:['#19695e','#227d6d','#448f6d'][j%3]});
+        }
+        midGrass.push({pos:x/w,depth,leaves});
+      }
+      if(!meadow)drawMeadowGrass(g,midGrass,0,0);
       if(g===f)blades(g,w,h,0,0,poly,0);
-      return;
+      return sand;
     }
     function fan(x,y,l,a,d,color){
       const X=x+l*sin(a),Y=y-l*cos(a),r=l*.09;
@@ -309,13 +429,57 @@ const aquariumReef=(()=>{
       for(let i=-1;i<17;i++){
         const x=w*(i+.32*row)/16,r=w/29;
         const y=h*(.72+.122*row-(.47-.182*row)*cos(PI*x/w)**4+.12*(rand()-.5)),b=u*10;
-        const tones=[['#2c4465','#324d6f','#49748c'],['#152441','#253559','#435773'],['#080f28','#111b38','#233255']][row];
+        const tones=[['#2f4964','#33586a','#568391'],['#202b48','#304459','#507481'],['#101932','#172a41','#30495f']][row];
         poly(target,tones[0],x-r,y,x,y+b,x,h,x-r,h);
         poly(target,tones[1],x,y+b,x+r,y,x+r,h,x,h);
         poly(target,tones[2],x-r,y,x-r*.38,y-b,x+r*.55,y-b,x+r,y,x,y+b);
-        if(row===1&&i>0&&i%3!==0)fan(x,y,(16+rand()*39)*u,rand()*.6-.3,4,['#fd8b6e','#d95f80','#f3ac69','#a074bc'][i%4]);
+        // A few freshly broken planes catch cooler light along the column edges.
+        if(row>0&&(i+row)%4===1){
+          const drop=(15+5*cos(i))*u;
+          poly(target,row===1?'#406271':'#2a4054',x,y+b,x+r*.45,y+b*.55,
+            x+r*.16,y+b+drop,x,y+b+drop*1.35);
+        }
+        // Low sponge colonies occupy the sheltered lip of just a few ledges.
+        if((row===1&&i===12)||(row===2&&(i===1||i===13))){
+          const root=x-r*.29,foot=y+b*.71;
+          target.save();target.translate(root,foot);target.scale(u,u);
+          const size=i===1?1.12:.85;
+          target.scale(size,size);
+          for(const [dx,dy,height,spread,tilt] of [[-13,1,13,6,-.33],[-5,0,23,9,-.17],[5,1,17,7,.2],[14,2,11,5,.34]]){
+            target.save();target.translate(dx,dy);target.rotate(tilt);
+            poly(target,'#ab685c',-2,1,-spread*.7,-height*.52,-spread,-height,
+              spread,-height,spread*.68,-height*.48,2,1);
+            poly(target,'#d58a70',-2,1,-spread*.7,-height*.52,-spread,-height,
+              -spread*.42,-height,-1,-height*.49,1,1);
+            target.beginPath();target.ellipse(0,-height,spread,spread*.34,0,0,2*PI);
+            target.fillStyle='#edb78b';target.fill();
+            target.beginPath();target.ellipse(0,-height,spread*.69,spread*.19,0,0,2*PI);
+            target.fillStyle='#80504f';target.fill();target.restore();
+          }
+          poly(target,'#3b454d',-20,2,-12,0,-1,1,8,0,18,2,10,4,-6,4);
+          target.restore();
+        }
+        if(row===1&&[1,5,9,14].includes(i)){
+          const side=i%3===0?-1:1,root=x+side*r*.48,foot=y+b+u*(8+i%4);
+          const dx=side*Math.min(r*.48,14*u);
+          poly(g,'#14283e',root-dx,foot+5*u,root,foot-2*u,root+dx,foot-5*u,
+            root+dx*.32,foot+u,root,foot+2*u);
+          const tall=(36+11*cos(i*3))*u;
+          fan(root,foot,tall,side*.30,4,i===5?'#b68bd0':i===9?'#e4a273':'#de7e8d');
+          fan(root+dx*.64,foot-2*u,tall*.60,side*.62,3,'#c397b6');
+          if(i===5||i===14)fan(root-dx*.44,foot+2*u,tall*.45,-side*.54,3,'#a98083');
+        }
       }
     }
+    // Scree at the foot of the columns makes a continuous sloping floor.
+    const scree=[0,.875*h,.13*w,.899*h,.29*w,.94*h,.49*w,.958*h,
+      .63*w,.942*h,.78*w,.916*h,.90*w,.902*h,w,.846*h];
+    poly(f,'#101f32',...scree,w,h,0,h);
+    for(let i=2;i<scree.length;i+=2){
+      const x=scree[i-2],y=scree[i-1],right=scree[i],bottom=scree[i+1];
+      poly(f,i%4?'#233747':'#1a2c3e',x,y,right,bottom,x+(right-x)*.58,(y+bottom)/2+7*u);
+    }
+    return scree;
   }
-  return {landscape,edgeHeight,blades,entries,ledges,build,walk,ledge,garden,shadow};
+  return {landscape,edgeHeight,blades,drawMeadowGrass,entries,ledges,build,walk,holdSeahorse,bankInset,footHeight,refuge,shadow};
 })();

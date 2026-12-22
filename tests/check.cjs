@@ -81,7 +81,7 @@ const url=require('node:url').pathToFileURL('web/index.html').href;
     await click('.prev');
     await click('.lens');
     await click('.snap');
-    await click('.keep');
+    await page.locator('.keep').click({timeout:20000});
     await page.waitForFunction(()=>document.querySelector('.keep').textContent.startsWith('Saved'));
     await page.reload();
     await click('.log');

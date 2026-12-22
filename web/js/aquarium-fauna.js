@@ -31,14 +31,8 @@ const aquariumFauna=(()=>{
   const swimmers=[27,30,31,32,33,34,37,38,40,44,46,47,49,50,51,52];
   const pace={27:22,28:24,29:12,30:32,31:24,32:28,33:20,34:24,35:15,36:11,37:19,38:17,39:14,40:22,41:44,42:37,43:31,44:43,45:22,46:23,47:16,49:31,50:18,51:20,52:24};
   const radius={28:54,29:40,35:39,36:38,39:42,41:48,42:47,43:63,44:33,45:38,48:62,49:36,50:29,51:28,52:23};
-  function build(id,{hull,fin,oval,cable,eyes}){
+  function build(id,{hull,fin,oval,cable,eyes,flankDepth,skinFin,forkTail:fork,paddleTail,pectorals:pair,blade}){
     const white=0xfff3cf,ink=0x10213b,gold=0xffce36,sky=0xb0f2ff,silver=0xccdbde;
-    function fork(x,l,h,color,notch=.46,lower=1){
-      fin(color,color,[[x+3,-1,0],[x-l,-h,0],[x-l*notch,0,0],[x-l,h*lower,0],[x+3,1,0]]);
-    }
-    function pair(x,y,z,length,spread,color,edge,drop=6,joint=1){
-      for(const d of [-1,1])fin(color,edge,[[x,y-2,d*z],[x-length*.4,y-1,d*(z+spread*.64)],[x-length,y+drop,d*(z+spread)],[x-length*.61,y+drop*.92,d*(z+spread*.48)],[x+1,y+2,d*z]],joint);
-    }
     if(id===49){
       // Terminal-phase Christmas wrasse. Two rows of green blocks follow
       // the body rings so that the pattern bends with the spine.
@@ -56,10 +50,10 @@ const aquariumFauna=(()=>{
           }
           return v<-.88?0xa03948:red;
         },20);
-      fin(red,green,[[-19,-1,0],[-35,-10,0],[-30,0,0],[-35,10,0],[-19,1,0]]);
-      fin(red,green,[[-23,-2,0],[-21,-9,0],[-6,-12,0],[10,-10,0],[15,-4,0]]);
+      paddleTail(-22,13,10,red,green);
+      skinFin(false,[[-23,0,0],[-18,4,2],[-6,3,.8],[10,2,0],[16,0,0]],green);
       fin(red,mint,[[-23,2,0],[-18,9,0],[2,11,0],[6,6,0]]);
-      pair(11,0,4.7,13,7,0x487e77,0x84b6a5,6);
+      pair(11,0,4.7,13,7,6,0x487e77,0x84b6a5);
       eyes(18,-1.7,4.7,2.4,gold);
       return;
     }
@@ -74,11 +68,11 @@ const aquariumFauna=(()=>{
           return [3,5,8,10].includes(stripe)?frost:v<-.77?0x992530:red;
         },24);
       fork(-17,11,10,red,.39);
-      fin(red,0xdb8278,[[-18,-2,0],[-15,-9,0],[-8,-7,0],[-4,-3,0]]);
+      skinFin(false,[[-18,0,0],[-14,5,1.3],[-9,2,1],[-4,0,0]],0xdb8278);
       fin(0x891127,0x42112c,[[-10,-5,0],[-7,-13,0],[5,-16,0],[10,-7,0]]);
       fin(frost,frost,[[-8,-12,0],[5,-15,0],[6,-13,0],[-8,-10,0]]);
       fin(red,0xe69687,[[-17,2,0],[-14,11,0],[2,7,0]]);
-      pair(7,1,4.8,11,6,0xb94544,0xd78a77,6);
+      pair(7,1,4.8,11,6,6,0xb94544,0xd78a77);
       eyes(14,-2,5,3.8,0xe7d9bd);
       return;
     }
@@ -89,10 +83,10 @@ const aquariumFauna=(()=>{
         [10,12,5.6],[14,9,4.6],[17,5,3,2],[23,2.1,2,4],[25,0,0,4]],
         (i,v)=>v>.64?0xf1c62a:v<-.47?0xffeb59:lemon,14);
       fork(-16,10,9,lemon,.79);
-      fin(lemon,0xffed57,[[-17,-2,0],[-16,-13,0],[-9,-19,0],[4,-20,0],[13,-10,0],[14,-4,0]]);
-      fin(amber,lemon,[[-17,1,0],[-16,11,0],[-9,17,0],[4,16,0],[11,8,0]]);
+      skinFin(false,[[-21,0,0],[-14,7,2],[-4,6.5,2],[4,6,0],[14,0,0]],0xffe544);
+      skinFin(true,[[-21,0,0],[-14,5,2],[-4,4,1],[4,3.8,0],[14,0,0]],amber);
       for(const d of [-1,1])oval(0xffffff,-15,0,d*3.1,3.1,.94,.72,0,5);
-      pair(9,1,4.7,14,6,amber,lemon,6);
+      pair(9,1,4.7,14,6,6,amber,lemon);
       eyes(12,-4,4.7,2.45,0xffc64b);
       return;
     }
@@ -102,7 +96,7 @@ const aquariumFauna=(()=>{
         [11,5.5,3],[15,2.6,2],[17,0,0]],
         (i,v)=>v<-.6?0x4e92ac:v<-.18?jade:v<.42?0x90d5bb:0xd1e8dc,12);
       fork(-12,10,7,0x70b0bd,.33);
-      fin(jade,0x74bebf,[[-13,-1,0],[-10,-9,0],[3,-10,0],[10,-4,0]]);
+      skinFin(false,[[-16,0,0],[-9,4,2],[-4,3,1],[7,2,0],[11,0,0]],0x74bebf);
       fin(jade,0xa8d8c6,[[-13,1,0],[-11,8,0],[3,7,0]]);
       for(const d of [-1,1])fin(0x669e9c,0xa0cebd,[[6,0,3.6*d],[2,-.4,6*d],
         [-3,1.4,8*d],[-4,3.6,8.4*d],[-1,4.7,7.8*d],[5,2.4,3.6*d]],1);
@@ -128,11 +122,11 @@ const aquariumFauna=(()=>{
         fork(-31,5,3,green,.88);
         for(const d of [-1,1])fin(0x839c6b,0xb7bd84,[[20,-.4,2*d],[17,-1,3.4*d],
           [15,1,5*d],[16,2.6,4.8*d],[20,1.2,2*d]],1,.4);
-        fin(green,0xbec873,[[-12,-2,0],[-10,-6,0],[-2,-5,0],[0,-2,0]]);
+        skinFin(false,[[-13,0,0],[-4,3.8,4],[9,0,0]],0x9dad71);
         for(let i=-5;i<5;i++)cable([[i*3,-1.7,1.8],[i*3,1.7,1.8]],.43,0xe5cc75);
       }else{
-        fin(0x9e889c,0xcfabb1,[[-38,0,0],[-26,-6,0],[-14,-8,0],[9,-9,0],[8,-4,0],[-21,-3,0]]);
-        pair(15,1,4,10,5,0xb2898a,white);
+        skinFin(false,[[-39,0,0],[-32,2.4,1],[-20,3.8,1],[-3,3.1,.5],[12,0,0]],0xb59ba7);
+        pair(15,1,4,10,5,6,0xb2898a,white);
       }
       eyes(22,pipe?-2:-1.6,pipe?2.85:5,pipe?1.2:1.55,gold);return;
     }
@@ -151,12 +145,12 @@ const aquariumFauna=(()=>{
       },14);
       fork(-31,shark?21:15,shark?14:18,mahi||tuna?gold:back,shark?.3:.18,shark?.65:1);
       if(shark){
-        for(const x of [-18,3])fin(back,0x645c57,[[x-9,-3,0],[x-8,x<0?-11:-17,0],[x+6,-5,0]]);
-        for(const d of [-1,1])for(let i=0;i<7;i++)oval(0x322c34,-14+i*5,1.3,(i===0?5.5:i===1?6.6:7.6)*d,1.35,1.35,1,0,5);
+        for(const x of [-18,3])fin(back,0x645c57,[[x-9,-2,0],[x-8,x<0?-11:-17,0],[x+6,-3,0]]);
+        for(const d of [-1,1])for(let i=0;i<7;i++)oval(0x322c34,-14+i*5,1.3,flankDepth(body,-14+i*5,1.3,14)*d,1.35,1.35,1,0,5);
       }
       if(mahi){
-        fin(0x084586,0x146eac,[[-28,-2,0],[-23,-8,0],[10,-15,0],[26,-14,0],[28,-9,0],[2,-7,0]]);
-        for(const d of [-1,1])for(let i=0;i<8;i++)oval(0x10768a,-11+i*4,i%2?2:-2,(i<2?6.5:7.8)*d,.85,.85,.67,0,5);
+        skinFin(false,[[-31,0,0],[-24,3.8,.7],[-7,4.4,1],[12,4.8,1],[21,4,0],[31,0,0]],0x1077aa);
+        for(const d of [-1,1])for(let i=0;i<8;i++)oval(0x10768a,-11+i*4,i%2?2:-2,flankDepth(body,-11+i*4,i%2?2:-2,14)*d,.85,.85,.67,0,5);
       }
       if(tuna){
         fin(back,0x327396,[[0,-10,0],[9,-20,0],[11,-10,0]]);
@@ -164,17 +158,18 @@ const aquariumFauna=(()=>{
           fin(gold,0xffe671,[[0,d*10,0],[-21,d*17,0],[-11,d*7,0]]);
           for(let i=0;i<5;i++){
             const x=-13-i*4,y=d*(7.5-i*1.25);
-            fin(gold,gold,[[x+2,y,0],[x-2,y+d*3,0],[x-1,y*.74,0]]);
+            fin(gold,gold,[[x+2,y,0],[x-2,y+d*3,0],[x-1,y*.55,0]]);
           }
         }
       }
       if(marlin){
         hull([[26,2.4,2],[57,.68,.54],[60,0,0]],back,8);
-        fin(0x103374,0x1e589b,[[-19,-3,0],[-13,-9,0],[4,-12,0],[11,-19,0],[16,-6,0]]);
+        skinFin(false,[[-24,0,0],[-12,4,1],[0,4,.5],[12,11,1],[18,0,0]],0x235c97);
         fin(back,side,[[-26,-2,0],[-21,-6,0],[-19,-2,0]]);
         for(const d of [-1,1])for(let i=0;i<9;i++){
           const x=-19+i*4.5,u=Math.min(1,(x+34)/26);
-          cable([[x,-6*u,d*5.4*u],[x+1,-1*u,d*8.15*u],[x+1.5,2*u,d*8*u]],.78,0x59d7fd);
+          const stripe=[[x,-6*u],[x+1,-u],[x+1.5,2*u]];
+          cable(stripe.map(([sx,sy])=>[sx,sy,d*flankDepth(body,sx,sy,14)]),.78,0x59d7fd);
         }
       }
       if(sail){
@@ -183,16 +178,22 @@ const aquariumFauna=(()=>{
           const x=17-i*3.6,y=-8+Math.max(0,i-6)*1.3;
           const lift=j=>-11-20*Math.sin(.25+j*.24);
           fin(i%2?0x19519b:0x143d89,0x1d6cb2,[[x,y+3,0],[x-2,lift(i),0],[x-5.7,lift(i+1),0],[x-3.6,y+3,0]],30);
-          if(i>0&&i<10)for(const d of [-1,1])oval(0x40b8e3,x-3,lift(i)+5,d*.48,.86,1,.42,30,5);
+          if(i>0&&i<10)for(const d of [-1,1])oval(0x40b8e3,x-3,lift(i)+5,d*.15,.86,1,.82,30,5);
         }
       }
-      pair(13,1,6,tuna?23:19,shark?20:12,back,side,shark?9:5);
+      pair(13,1,6,tuna?23:19,shark?20:12,shark?9:5,back,side);
       eyes(mahi?26:24,0,mahi?6.8:5.8,1.9,white);return;
     }
     if(id===44){
       hull([[-22,0,0],[-17,2,2],[-2,5,4],[12,5,4],[23,1,1],[24,0,0]],(i,v)=>v<-.3?0x195db2:v>0?white:0x46d5ea,10);
       fork(-17,10,6,0x278ac0,.25,1.85);
-      pair(10,0,3,29,6,0x479fce,0xadeff7,1,31);
+      // Broad, swept pectoral wings fold in from the outer span.
+      for(const side of [-1,1]){
+        const rows=[[3,11,5,-1,1.7],[8,8.5,-4,-1.3,2],[13,3,-12,-.9,2.4],
+          [18,-5,-19,.2,2.8],[22,-14,-22,1.3,3],[24,-22,-22,2.4,2.4]]
+          .map(([z,fore,aft,top,bottom])=>[[fore,top,z*side],[aft,bottom,z*side]]);
+        blade(0x479fce,0xadeff7,rows,[0,-1,0],.85,31);
+      }
       eyes(16,-.6,3,1.77,sky);return;
     }
     if(id===47){
@@ -203,7 +204,7 @@ const aquariumFauna=(()=>{
         [11,12,5.1,1],[16,9.5,4.2,-.4],[20,5,2.9,-1],[23,0,0,-1.7]],
         (i,v)=>v<-.6?back:v<-.23?0x467c9c:v<.18?flank:v<.65?0xb7e6ec:0x74c9dc,14);
       fork(-18,10,7,0x497894);
-      fin(back,0x355b79,[[-12,-1,0],[-9,-13,0],[1,-10,0],[6,-4,0]]);
+      skinFin(false,[[-18,0,0],[-9,9,1],[-3,3,0],[6,0,0]],0x355b79);
       fin(0x376682,0x4788a7,[[-14,.5,0],[-11,10,0],[-3,13,0],[1,6,0]]);
       for(const d of [-1,1])fin(back,flank,[[9,1,4.4*d],[5,1.6,7*d],[-3,4,10*d],
         [-4,6.6,10.6*d],[0,7.7,9.5*d],[8,4.3,4.4*d]],1);
@@ -211,7 +212,8 @@ const aquariumFauna=(()=>{
         for(const [x,y,z] of [[-2,12,2.5],[1,13.4,2.8],[4,13.6,2.8],[7,13,3],[10,11.8,3],[13,10,2.65]])
           oval(0x18ffaff,x,y,d*z,.88,.84,.83,0,5);
       }
-      eyes(14,-5,4.1,4.3,white);
+      // Seat the upward-looking eyes in the brow; the surrounding head forms the socket.
+      eyes(13,-8.6,3.05,3.35,0xaacccd,.86);
       return;
     }
     // Side profiles, dorsal colour, flank, belly and tail.
@@ -250,8 +252,8 @@ const aquariumFauna=(()=>{
     },12);
     fork(-17,deep?9:11,h*.52+3,tail,[27,29,46].includes(id)?.87:.42);
     if(id===31||id===45){
-      fin(ink,white,[[-11,-10,0],[6,-26,0],[10,-12,0]]);
-      cable([[6,-23,0],[-5,-31,0],[-18,-29,0],[-30,-33,0]],1.8,white,32);
+      skinFin(false,[[-13,0,0],[-4,3,0],[5,8,0],[11,0,0]],white);
+      cable([[5,-16,0],[6,-23,0],[-5,-31,0],[-18,-29,0],[-30,-33,0]],1.8,white,32);
       fin(gold,gold,[[-19,-2,0],[-15,-16,0],[0,-16,0]]);
       if(id===45)hull([[16,3,3,4],[28,2,2,6],[31,0,0,6]],white,7);
     }else if(id===29){
@@ -260,22 +262,34 @@ const aquariumFauna=(()=>{
         const root=-.6*h*Math.sin(Math.PI*(x+19)/42)**.72;
         fin(0xb53829,white,[[x,root,0],[x-8,-29+Math.abs(i-4)*2,0],[x-3,root*.8,0]],32);
       }
+      // Adjacent rays open from the gill cover. Short cross sections let
+      // the striped fan flex across its span while keeping the bases still.
       for(const d of [-1,1])for(let i=0;i<7;i++){
-        const y=-14+i*5;
-        fin(i%2?white:back,side,[[8,1,d*5],[-16,y,d*25],[-14,y+4.8,d*24],[6,2,d*6]],1);
+        const tip=-14+i*5;
+        const rows=[0,.35,.7,1].map(u=>{
+          const x=8-24*u,y=1+(tip-1)*u;
+          return [[x,y, d*(5+20*u)],[x-2+4*u,y+1+3.8*u,d*(5+19*u)]];
+        });
+        blade(i%2?white:back,side,rows,[0,0,d],.55,1);
       }
     }else if(id===32){
-      for(let i=0;i<3;i++){const x=9-i*10;fin(back,side,[[x,-6,0],[x-6,-13+i*2,0],[x-10,-4,0]])}
+      for(const [aft,peak,fore,rise] of [[-19,-16,-10,5.8],[-10,-7,-1,5],[2,5,11,5.5]]){
+        skinFin(false,[[aft,0,0],[peak,rise,2],[fore,0,0]],side);
+      }
       cable([[17,2,1],[17.4,6,1],[18,10,1]],.75,white);
     }else{
       const colour=id===46?0x476add:id===34||id===40?gold:back;
-      fin(back,colour,[[-19,-3,0],[-15,-h-3,0],[4,-h-3,0],[12,-h*.7,0]]);
-      fin(side,colour,[[-17,2,0],[-12,h+3,0],[5,h*.79,0]]);
+      const tall=id===34||id===40;
+      skinFin(false,[[-19,0,0],[-13,h*(tall?.62:.5),2.7],[-4,h*.3,1.1],[5,3,.6],[14,0,0]],colour);
+      skinFin(true,[[-19,0,0],[-10,h*(tall?.46:.34),3],[-1,h*.14,1],[8,0,0]],colour===back?side:colour);
     }
     if(id===40)for(const d of [-1,1]){
-      for(let i=0;i<6;i++)oval(white,-9+i*2.7,1.9*Math.sin(5*i),d*6.97,1.15,1.1,.9,0,5);
+      for(let i=0;i<6;i++){
+        const x=-9+i*2.7,y=1.9*Math.sin(5*i);
+        oval(white,x,y,d*flankDepth(sections,x,y,12),1.15,1.1,.9,0,5);
+      }
     }
-    if(id!==29)pair(9,1,deep?5:5.7,12,6,back,side);
+    if(id!==29)pair(9,1,deep?5:5.7,12,6,6,back,side);
     eyes(14,-h*.16,5.6,[37,38].includes(id)?4.2:2.56,id===37?gold:white);
   }
   return {entries,swimmers,pace,radius,build};

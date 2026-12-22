@@ -33,7 +33,7 @@ const aquariumWorld=(()=>{
   const waters=[
     ['#8ffff2','#19becc','#126998','#072d57','#03172f'],
     ['#e7ffd1','#49c3a2','#117878','#07425a','#031928'],
-    ['#515195','#383880','#152959','#091839','#050e25'],
+    ['#30355d','#252e56','#182a46','#0d1b32','#071222'],
     ['#ffda91','#c39170','#606277','#183954','#0c192c'],
     ['#d7ffe9','#4ddacb','#187b98','#0b426b','#061d3d'],
     ['#fcffff','#8ee4f5','#4a95c4','#285680','#0e244b'],
@@ -72,6 +72,7 @@ const aquariumWorld=(()=>{
   // The colonnade is framed by two closer ruins. Anchor each separately
   // so portrait screens keep the sanctuary and both edges of the scene.
   function sunkenCity(g,f,w,h,poly,halo,mode){
+    const banks=[];
     const u=Math.min(w/1040,h/670);
     const night=mode==='night',warm=mode==='evening'||mode==='morning';
     const light=night?'#7bfff2':warm?'#ffc18d':'#94f4df';
@@ -211,34 +212,33 @@ const aquariumWorld=(()=>{
       f.save();f.translate(edge,0);f.scale(-side,1);
       const left=side<0;
       const y=h*(left?.735:.696);
+      const lip=[0,h*.808,w*.11,h*.846,w*.215,h*.863,w*.31,h*.925,w*.44,h*.966,w*.501,h*.976];
       const shelf=[0,y,w*.119,y+5*u,w*.21,h*.811,w*.29,h*.823,w*.41,h*.937,w*.5,h*.95];
+      banks.push(shelf);
       poly(f,'#06243f',...shelf,w*.5,h,0,h);
       poly(f,'#15526a',0,y,w*.119,y+5*u,w*.21,h*.811,w*.116,h*.778);
       poly(f,'#0a364e',w*.21,h*.811,w*.29,h*.823,w*.41,h*.937,w*.26,h*.872);
+      for(let k=0;k<9;k++){
+        const x=w*(.053+k*.034);
+        const r=u*(19+13*sin(k*16));
+        const foot=Math.max(aquariumReef.edgeHeight(shelf,x-r),aquariumReef.edgeHeight(shelf,x+r));
+        rubble(f,x,foot+(4+7*cos(k*8+side)**2)*u,r,k);
+      }
       for(let i=0;i<8;i++){
         const x=w*(.022+.049*i);
         const floor=Math.max(y+(h-y)*(i/9),aquariumReef.edgeHeight(shelf,x)+4*u);
         tuft(f,x,floor,(46+19*cos(i*5+side))*u,9);
       }
       for(let j=0;j<6;j++){
-        const x=(left?.055:.107)*w+j*11*u,foot=y+h*.06+j*4*u;
+        const x=(left?.055:.107)*w+j*11*u;
+        const foot=aquariumReef.edgeHeight(lip,x)+3*u;
         const len=u*(32+27*cos(j*2.7+side)**2),d=u*(j-2.5)*7;
         poly(f,'#bf5058',x-5*u,foot,x+d-9*u,foot-len,x+d+9*u,foot-len,x+4*u,foot);
         poly(f,'#f88765',x-5*u,foot,x+d-9*u,foot-len,x+d-2*u,foot-len,x+2*u,foot);
         f.beginPath();f.ellipse(x+d,foot-len,8*u,3.3*u,0,0,2*PI);
         f.fillStyle='#71374d';f.fill();f.lineWidth=2.5*u;f.strokeStyle='#ffbc78';f.stroke();
       }
-      // Cover the bases of the sponges with chipped stone.
-      const root=(left?.055:.107)*w;
-      for(let k=0;k<8;k++){
-        const x=root+(k-1)*11*u;
-        rubble(f,x,y+h*.06+u*(k*3+9),u*(14+7*cos(k*8)),k);
-      }
-      for(let k=0;k<9;k++){
-        const x=w*(.053+k*.034);
-        rubble(f,x,h*(.835+.014*k+.018*sin(k*7+side)),u*(24+13*sin(k*16)),k);
-      }
-      poly(f,'#031a30',0,h*.808,w*.11,h*.846,w*.215,h*.863,w*.31,h*.925,w*.44,h*.966,w*.501,h*.976,w*.501,h,0,h);
+      poly(f,'#031a30',...lip,w*.501,h,0,h);
       for(let j=0;j<6;j++){
         const x=w*(j*.019-.015),foot=h*(.84+j*.012);
         const len=u*(68+31*cos(j*2.7+side));
@@ -246,6 +246,9 @@ const aquariumWorld=(()=>{
       }
       f.restore();
     }
+    const bank=banks[0];
+    for(let i=banks[1].length-4;i>=0;i-=2)bank.push(w-banks[1][i],banks[1][i+1]);
+    return bank;
   }
   function grotto(g,f,w,h,rand,poly,dot,halo,mode){
     const u=Math.min(w/900,h/560),night=mode==='night';
@@ -292,6 +295,7 @@ const aquariumWorld=(()=>{
       beam.addColorStop(0,night?'#aabaff70':'#bafff897');beam.addColorStop(1,'#79ffff00');
       plane(g,beam,x-r,0,x+r,0,x+dx+r*3,.85,x+dx-r*3,.85);
     }
+    const bank=[0,.69,.108,.73,.147,.803,.29,.84,.42,.948,.66,.97];
     // Leave an opening in the ceiling, with mineral curtains just inside it.
     for(const side of [0,1]){
       g.save();f.save();
@@ -304,14 +308,17 @@ const aquariumWorld=(()=>{
         plane(g,'#0b1c3c',x-r,0,x+r,0,x+r*.48,l*.7,x,l,x-r*.47,l*.68);
         plane(g,'#1a4161',x+r,0,x+r*.48,l*.7,x,l,x+.003,l*.4);
       }
-      plane(f,'#061027',0,.69,.108,.73,.147,.803,.29,.84,.42,.948,.66,.97,.66,1,0,1);
+      plane(f,'#061027',...bank,.66,1,0,1);
       for(let i=0;i<27;i++){
-        const x=rand()*.52,y=.74+.48*x+.052*rand(),r=.016+.064*rand();
-        plane(f,'#0b1e3b',x-r,y+.05,x-r*.6,y-r*.6,x+r*.64,y-r,x+r,y,x+r*.42,y+.06);
-        plane(f,'#144061',x-r*.6,y-r*.6,x+r*.64,y-r,x+r,y,x+.014,y-.02);
+        const x=rand()*.52,yOffset=rand()*.026,r=.009+.039*rand();
+        const left=x-r,right=x+r,yl=aquariumReef.edgeHeight(bank,left)+yOffset,yr=aquariumReef.edgeHeight(bank,right)+yOffset;
+        const rise=r*Math.min(w/h,1.6)*(.32+.45*rand());
+        const ax=x-r*.43,ay=.72*yl+.28*yr-rise,bx=x+r*.38,by=.31*yl+.69*yr-rise*.78;
+        plane(f,'#0b1e3b',left,yl,ax,ay,bx,by,right,yr,x,.5*(yl+yr)+.006);
+        plane(f,'#144061',left,yl,ax,ay,bx,by,x,.5*(yl+yr)-rise*.33);
       }
       for(const x of [.075,.192,.33]){
-        const y=.73+.46*x;
+        const y=aquariumReef.edgeHeight(bank,x)+.007;
         halo(f,x*w,h*y-23*u,65*u,side?'#8a6cff45':'#44fff741');
         for(let j=-4;j<=4;j++){
           const base=x*w+3*j*u,tip=base+j*5*u,high=y*h-(15+rand()*36)*u;
@@ -325,19 +332,37 @@ const aquariumWorld=(()=>{
       const x=rand(),y=rand()*.15;
       if(x<.32||x>.74)dot(g,x*w,y*h,(.5+rand())*u,'#84ffe4b3');
     }
+    const rim=[...bank.slice(0,-2),.5,aquariumReef.edgeHeight(bank,.5)];
+    for(let i=bank.length-4;i>=0;i-=2)rim.push(1-bank[i],bank[i+1]);
+    return rim.map((v,i)=>v*(i%2?h:w));
   }
   // Horizontal position and chimney height, shared with the moving plumes.
   const vents=[[.06,.32],[.16,.47],[.24,.24],[.69,.2],[.82,.4],[.89,.31]];
+  function ventMouth(w,h,q,high){
+    // Limit vertical stretch on portrait displays. Both the rock and the jet
+    // use this opening as their origin.
+    const span=Math.min(h,w*1.12);
+    return {x:w*q,y:h*.89-high*span,r:(10+high*66)*Math.min(w/810,h/600)};
+  }
   // Independent planes give near silhouettes sharper edges and richer colour.
-  function scenery(g,f,place,w,h,rand,poly,dot,halo,mode){
+  function scenery(g,f,place,w,h,rand,poly,dot,halo,mode,shelters,materials,meadow,flowSites){
     if(place===12)return christmasCove.scenery(g,f,w,h,rand,poly,dot,halo,mode);
-    if(place>=9)return aquariumReef.landscape(g,f,place,w,h,rand,poly,dot,halo,mode);
+    if(place>=9)return aquariumReef.landscape(g,f,place,w,h,rand,poly,dot,halo,mode,materials,meadow);
     const U=Math.min(w/970,h/600);
     if(place===3){
       // The bank follows the tilted keel. Its foot always reaches the seabed,
       // including on tall screens where the ship is scaled to the viewport width.
       const u=Math.min(w/810,h/600),cx=w*.47,cy=h*.735;
       const keel=(x,y)=>[cx+u*(x*Math.cos(.128)+y*Math.sin(.128)),cy+u*(y*Math.cos(.128)-x*Math.sin(.128))];
+      // Both the shelter targets and the painted hull share this transform.
+      if(shelters)for(const side of [-1,1]){
+        const [x,y]=keel(side*190,-47);
+        shelters.push({x:x/w,y:y/h,side});
+      }
+      if(flowSites)for(const side of [-1,1]){
+        const [x,y]=keel(side*245,-103);
+        flowSites.push({x,y,r:55*u,side});
+      }
       const bank=[keel(-342,99),keel(-261,42),keel(-142,47),keel(-38,38),
         keel(68,45),keel(171,35),keel(228,32),keel(292,70)];
       const left=cx-439*u,right=cx+405*u;
@@ -352,29 +377,45 @@ const aquariumWorld=(()=>{
       poly(g,rust,-349,-97,330,-97,305,-78,-330,-63);
       poly(g,'#364053',-223,-95,-216,-154,80,-154,105,-94);
       poly(g,dark,-124,-154,-119,-198,47,-198,63,-154);
-      g.fillStyle='#ffcc815e';
+      g.fillStyle='#426071';
       for(let j=0;j<6;j++)g.fillRect(-107+j*25,-187,14,18);
       for(let i=0;i<14;i++){
         dot(g,-257+40*i,-43,10,dark);
-        dot(g,-257+40*i,-43,7,i%4?'#284356':'#ffb979');
+        dot(g,-257+40*i,-43,7,i===2?'#e7b77d':i%3?'#203746':'#334856');
       }
       const aft=-227,fore=177,stayY=-273;
       g.strokeStyle=dark;g.lineWidth=2.5;
       g.beginPath();g.moveTo(aft,stayY);g.quadraticCurveTo(10,-163,fore,stayY);g.stroke();
       for(const x of [aft,fore]){
+        if(flowSites){
+          const [px,py]=keel(x,-312);
+          flowSites.push({x:px,y:py,r:34*u,tip:true});
+        }
         poly(g,dark,x-6,-90,x-2,-312,x+4,-312,x+8,-90);
         poly(g,rust,x-70,-240,x+75,-247,x+68,-239,x-70,-232);
         g.beginPath();g.moveTo(x-91,-95);g.lineTo(x,stayY);g.lineTo(x+103,-95);g.stroke();
-        poly(g,light,x+2,-309,x+66,-289,x+48,-279,x+2,-284);
+        poly(g,x===aft?light:'#a46748',x+2,-309,x+53,-295,x+36,-294,x+45,-285,x+26,-288,x+23,-281,x+2,-284);
       }
-      for(let i=0;i<30;i++){
-        const x=rand()*570-285;
-        poly(g,'#21414a',x,-91,x+rand()*12,-107-rand()*21,x+8,-90);
+      // Two surviving rail sections, with one bent stanchion at the break.
+      g.strokeStyle='#51464a';g.lineWidth=3.5;g.beginPath();
+      for(const [a,b] of [[-299,-243],[112,156],[212,287]]){
+        g.moveTo(a,-109);g.lineTo(b,-109);
+        for(let x=a;x<=b;x+=18){g.moveTo(x,-97);g.lineTo(x,-109)}
+      }
+      g.moveTo(156,-109);g.lineTo(169,-104);g.lineTo(175,-98);g.stroke();
+      // Mussel beds and weed sit on the hull plating near the sediment line.
+      for(const [x,y,length] of [[-225,13,51],[-158,11,30],[-42,9,47],[93,2,34],[211,-6,32]]){
+        poly(g,'#304d50',x-length,y+2,x-length*.6,y-4,x-length*.2,y-2,x,y-9,
+          x+length*.23,y-5,x+length*.55,y-7,x+length,y-1,x+length*.65,y+3,x,y+5);
+        for(let j=0;j<7;j++){
+          const px=x+(j-3)*length*.22,py=y-2-3*cos(j+x);
+          poly(g,j%2?'#53706b':'#426260',px-3,py,px-2,py-4,px+2,py-5,px+4,py-1);
+        }
       }
       g.restore();
     }
-    if(place===4)sunkenCity(g,f,w,h,poly,halo,mode);
-    if(place===8)grotto(g,f,w,h,rand,poly,dot,halo,mode);
+    if(place===4)return sunkenCity(g,f,w,h,poly,halo,mode);
+    if(place===8)return grotto(g,f,w,h,rand,poly,dot,halo,mode);
     if(place===5){
       const ice=mode==='night'
         ? ['#456a87','#32526f','#263f5e','#7693ab','#90b9e126']
@@ -400,6 +441,14 @@ const aquariumWorld=(()=>{
           const width=(9+rand()*22)*U;
           const r=x+d*(.04+rand()*.16)*w;
           const mid=(x+r)/2;
+          if(flowSites&&i>=4){
+            flowSites.push({x:mid+(r-mid)*.54,y:length*.715,r:Math.max(14*U,width*1.35)});
+          }
+          if(shelters&&i>=4){
+            const level=.80,along=(level-.38)/(1-.38);
+            const px=mid+(r-mid)*along,py=length*level;
+            if(px>w*.11&&px<w*.89&&py>h*.25)shelters.push({x:px/w,y:py/h});
+          }
           const col=i<4?'#174b495c':i%2?'#092f39':'#13434a';
           poly(g,col,x-width,0,x+width,0,mid+width*.62,length*.38,r+4,length,r-4,length,mid-width*.7,length*.44);
           poly(g,col,mid,length*.34,mid+d*w*.09,length*.54,mid+d*w*.14,length*.87,mid+d*w*.08,length*.58,mid,length*.45);
@@ -413,40 +462,42 @@ const aquariumWorld=(()=>{
     }
     if(place===7){
       for(const [q,high] of vents){
-        const x=q*w,y=h*(.89-high),r=high*95*U;
-        halo(g,x,y,h*.34,'#eb4a3e68');
-        // Only the small habitat picker uses a static plume.
-        if(g===f)for(let j=0;j<12;j++){
-          const py=y-h*j*.033,px=x+sin(j*.8+q)*r*.52;
-          halo(g,px,py,r*(1.6+j*.22),'#130f264b');
+        const {x,y,r}=ventMouth(w,h,q,high);
+        const lean=sin(q*71)*r*.58,lip=r*(.37+high*.39),rise=h-y;
+        if(g===f)for(let j=0;j<11;j++){
+          const u=j/11;
+          halo(g,x+r*u*sin(q*37+u*6),y-h*u*.42,r*(.42+u*1.8),'#71829c32');
         }
-        poly(g,'#1c1730',x-2*r,h,x-r,y+41*U,x-.69*r,y,x+r*.67,y,x+r,y+35*U,x+r*1.76,h);
-        poly(g,'#673042',x-r,y+41*U,x-.69*r,y,x,y,x+r*.22,y+57*U,x-r*.34,y+72*U);
-        poly(g,'#dd6041',x-r*.68,y,x+r*.68,y,x+r*.3,y+10*U,x-.18*r,y+36*U);
-        poly(g,'#ffb65c',x-r*.73,y,x,y-4*U,x+r*.66,y,x,y+4*U);
-        halo(g,x,y,r*1.35,'#ff784e7a');
+        // The narrow throat broadens into shoulders and an asymmetric foot.
+        poly(g,'#29283c',x-lip,y,x+lip,y,x+r*.71,y+rise*.17,x+lean+r*.82,y+rise*.36,
+          x+lean+r*1.6,y+rise*.65,x+r*2.15,h,x-r*2.4,h,x+lean-r*1.42,y+rise*.54,x-r*.87,y+rise*.19);
+        poly(g,'#3e3a4b',x-lip,y,x-lip*.13,y+2*U,x+lean+r*.13,y+rise*.24,
+          x+lean-r*.51,y+rise*.46,x+lean-r*1.42,y+rise*.54,x-r*.87,y+rise*.19);
+        poly(g,'#343244',x+lean-r*.51,y+rise*.46,x+lean+r*.13,y+rise*.24,x+lean+r*.82,y+rise*.36,
+          x+lean+r*1.6,y+rise*.65,x+r*.38,y+rise*.56,x-r*.76,h);
+        poly(g,'#655867',x-lip,y,x-lip*.57,y-3*U,x+lip*.48,y-4*U,x+lip,y,
+          x+lip*.62,y+4*U,x-lip*.42,y+5*U);
+        poly(g,'#201e2e',x-lip*.76,y,x-lip*.37,y-2*U,x+lip*.44,y-2.5*U,x+lip*.77,y,
+          x+lip*.48,y+1.6*U,x-lip*.38,y+2.6*U);
+        if(high>.35)poly(g,'#bb795e',x-lip,y,x-lip*.42,y+5*U,x+lip*.32,y+4*U,x-lip*.38,y+3*U);
       }
     }
   }
 
-  // Each colony grows from one ledge. Draw the tubes behind its front lip.
-  function ventColonies(g,w,h,poly,shore){
+  // Root each tube on the local slope before the foreground masks its base.
+  function ventColonies(g,w,h,poly,surface){
     const u=Math.min(w/810,h/630);
     const sites=w<h?[[.12,5,1.08],[.39,3,.78],[.71,4,.93],[.91,3,.71]]:
       [[.075,4,.86],[.212,6,1.04],[.36,3,.71],[.55,4,.82],[.731,5,1.06],[.895,4,.9]];
     for(const [pos,count,scale] of sites){
-      // Use the nearest vertex of the actual rocky edge, including its jitter.
-      const k=shore?2+2*Math.round(pos*(shore.length/2-2)):0;
-      const x=shore?shore[k]:pos*w,y=shore?shore[k+1]:h*.92;
-      const s=u*scale,span=count*5+10;
-      g.save();g.translate(x,y);g.scale(s,s);
-      poly(g,'#082640',-span-12,9,-span,-13,-span*.38,-24,span*.7,-21,span+9,3,7,17);
-      poly(g,'#164159',-span,-13,-span*.38,-24,span*.7,-21,span*.3,-13);
+      const s=u*scale;
       for(let i=0;i<count;i++){
         const side=i-(count-1)/2;
         const height=27+11*cos(pos*74+i*2.35)+5*(count/2-Math.abs(side));
         const lean=side*4.4+3*sin(i*7+pos*32);
-        g.save();g.translate(side*9+1.6*sin(i*3+pos*9),-11);
+        const x=pos*w+(side*9+1.6*sin(i*3+pos*9))*s;
+        const y=aquariumReef.edgeHeight(surface,x)+5*s;
+        g.save();g.translate(x,y);g.scale(s,s);
         // Slightly curved ivory tubes with a shaded side.
         g.beginPath();g.moveTo(-3.1,0);
         g.quadraticCurveTo(-3,-height*.55,lean-2.25,-height);
@@ -466,16 +517,6 @@ const aquariumWorld=(()=>{
         poly(g,'#ff523e',0,0,1,-r*.55,3,-r,5,-r*.52,2,0);
         g.restore();
       }
-      poly(g,'#061d35',-span-6,5,-span,-12,-span*.42,-19,3,-15,span*.52,-20,span,-11,span+6,3,0,12);
-      poly(g,'#103950',-span,-12,-span*.42,-19,3,-15,-span*.23,-8);
-      poly(g,'#164158',3,-15,span*.52,-20,span,-11,span*.45,-13);
-      // Small basalt chips break up the seam with the surrounding rocks.
-      for(const d of [-1,1]){
-        const edge=d*span,sz=8+6*cos(pos*33+d*3.8);
-        poly(g,'#082640',edge-sz,6,edge-sz*.6,-sz*.37,edge+sz*.34,-sz*.61,edge+sz,1,edge+sz*.54,9);
-        poly(g,'#12384e',edge-sz*.6,-sz*.37,edge+sz*.34,-sz*.61,edge+sz*.5,-sz*.3,edge,-sz*.13);
-      }
-      g.restore();
     }
   }
   // Scientific name, reference size, range, observation and further reading.
@@ -566,5 +607,5 @@ const aquariumWorld=(()=>{
     ["Im blauen Wasser der Bucht fällt zuerst die gelbe Silhouette auf. Von vorn wirkt der hohe Körper überraschend schmal.","The bright yellow silhouette stands out in the blue water. Turn it towards you to see how narrow its body is."],
     ['Beobachte den kleinen Schwarm über den Korallen.','Watch the little school above the corals.']
   ];
-  return {habitats,availableHabitats,christmasIndex,inChristmasSeason,waters,layouts,scenery,species,names,notes,vents,ventColonies};
+  return {habitats,availableHabitats,christmasIndex,inChristmasSeason,waters,layouts,scenery,species,names,notes,vents,ventMouth,ventColonies};
 })();
