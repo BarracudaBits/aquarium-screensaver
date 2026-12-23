@@ -26,7 +26,7 @@ jobs:
       - name: Test the packaged SCR preview twice
         shell: pwsh
         run: |
-          Expand-Archive -LiteralPath 'dist/BarracudaBitsAquarium-Portable-1.1.0-x64.zip' -DestinationPath '.build/unpacked'
+          Expand-Archive -LiteralPath (Get-Item 'dist/BarracudaBitsAquarium-Portable-*-x64.zip').FullName -DestinationPath '.build/unpacked'
           foreach ($script in 'aquarium-models.js','aquarium-reef.js') {
             $source = (Get-FileHash "web/js/$script").Hash
             if ((Get-FileHash ".build/unpacked/web/js/$script").Hash -ne $source) { throw "Packaged script differs: $script" }
@@ -34,37 +34,78 @@ jobs:
           $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
           & $compiler /nologo /target:exe /platform:x64 /win32manifest:native\app.manifest /out:.build\PreviewTest.exe tests\Preview.cs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $compiler /nologo /target:exe /platform:x64 /r:System.Net.Http.dll /r:System.Runtime.Serialization.dll /out:.build\UpdatesTest.exe tests\UpdatesTest.cs native\Updates.cs native\Arguments.cs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & ./.build/UpdatesTest.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           foreach ($pass in 1..2) {
-            & .\.build\PreviewTest.exe .build\unpacked\BarracudaBitsAquarium.scr
+            & .\.build\PreviewTest.exe .build\unpacked\Aquarium.scr
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-downloads
           path: dist/
-  publish:
-    needs: [windows, linux]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Publish Aquarium 1.1.0 for Windows and Linux'
+  refresh-windows:
+    needs: windows
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Refresh the Windows packages for Aquarium 1.1.0'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    concurrency: aquarium-windows-release
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: '*-downloads'
-          path: downloads
-      - name: Publish the verified Windows and Linux packages together
+          name: windows-downloads
+          path: windows
+      - name: Refresh the Windows downloads on the existing release
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
           set -euo pipefail
-          for platform in windows linux; do
-            (cd "downloads/$platform-downloads" && sha256sum --check SHA256SUMS.txt)
+          tag=v1.1.0
+          repo="repos/$GITHUB_REPOSITORY"
+          release="$(gh api "$repo/releases/tags/$tag")"
+          id="$(jq -er '.id' <<< "$release")"
+          test "$(jq -r '.immutable // false' <<< "$release")" = false
+          setup=BarracudaBitsAquarium-Setup-1.1.0-x64.exe
+          portable=BarracudaBitsAquarium-Portable-1.1.0-x64.zip
+          linux=barracuda-aquarium_1.1.0_all.deb
+          (cd windows && sha256sum --check SHA256SUMS.txt)
+          gh release download "$tag" --dir original
+          (cd original && sha256sum --check SHA256SUMS.txt)
+          sha256sum "original/$linux" | sed 's|  original/|  |' >> windows/SHA256SUMS.txt
+          cp RELEASE.md notes.md
+          printf '\n[Source for this Windows build](https://github.com/%s/tree/%s)\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> notes.md
+          # Keep the original three assets available until all replacements are uploaded and verified.
+          names=("$setup" "$portable" SHA256SUMS.txt)
+          old=(); new=()
+          for name in "${names[@]}"; do
+            old+=("$(jq -er --arg n "$name" '.assets[] | select(.name==$n) | .id' <<< "$release")")
+            staged="$name.pending-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            cp "windows/$name" "$staged"
+            gh release upload "$tag" "$staged"
+            info="$(gh api "$repo/releases/$id" | jq -e --arg n "$staged" '.assets[] | select(.name==$n)')"
+            new+=("$(jq -r .id <<< "$info")")
+            test "$(jq -r .digest <<< "$info")" = "sha256:$(sha256sum "$staged" | cut -d' ' -f1)"
           done
-          mkdir combined
-          cp downloads/windows-downloads/{BarracudaBitsAquarium-Setup-1.1.0-x64.exe,BarracudaBitsAquarium-Portable-1.1.0-x64.zip} combined/
-          cp downloads/linux-downloads/barracuda-aquarium_1.1.0_all.deb combined/
-          (cd combined && sha256sum BarracudaBitsAquarium-Setup-1.1.0-x64.exe BarracudaBitsAquarium-Portable-1.1.0-x64.zip barracuda-aquarium_1.1.0_all.deb > SHA256SUMS.txt)
-          gh release create v1.1.0 combined/* --target "$GITHUB_SHA" --latest \
-            --title "Barracuda Bits Aquarium 1.1.0" --notes-file RELEASE.md
+          moved=0; published=0
+          rollback() {
+            set +e
+            for ((i=0;i<published;i++)); do gh api -X DELETE "$repo/releases/assets/${new[i]}"; done
+            for ((i=0;i<moved;i++)); do gh api -X PATCH "$repo/releases/assets/${old[i]}" -f name="${names[i]}" >/dev/null; done
+          }
+          trap rollback ERR
+          for i in "${!names[@]}"; do
+            gh api -X PATCH "$repo/releases/assets/${old[i]}" -f name="${names[i]}.previous-$GITHUB_RUN_ID" >/dev/null
+            moved=$((i+1))
+            label=()
+            if [[ "$i" = 0 ]]; then label=(-f 'label=Windows installer (x64) - build 1'); fi
+            gh api -X PATCH "$repo/releases/assets/${new[i]}" -f name="${names[i]}" "${label[@]}" >/dev/null
+            published=$((i+1))
+          done
+          gh release edit "$tag" --notes-file notes.md
+          trap - ERR
+          for asset in "${old[@]}"; do gh api -X DELETE "$repo/releases/assets/$asset"; done

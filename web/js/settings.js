@@ -53,6 +53,7 @@ if(modeName==='settings'){
       field('resolution',t('Auflösungsgrenze','Resolution limit'),[[0,t('Automatisch','Automatic')],[1280,'1280 × 720'],[1920,'1920 × 1080'],[2560,'2560 × 1440'],[3840,'3840 × 2160']])+
       field('fps',t('Bildrate','Frame rate'),[15,30,60].map(n=>[n,n+' FPS']))+
       field('eco',t('Energiesparmodus','Energy saver'),null,t('Begrenzt die Darstellung auf 720p und 15 Bilder pro Sekunde.','Limits rendering to 720p and 15 frames per second.'))+
+      (query.get('windowsUpdates')==='1'?'<div class="summary"><button id="updates">'+t('Nach Updates suchen','Check for updates')+'</button></div>':'')+
       '<p>'+t('Wartezeit, Bildschirmabschaltung und Anmeldung werden vom System gesteuert.','Your system controls idle time, display sleep and sign-in on resume.')+'</p>';
   }
   host.innerHTML='<header><img src="mark.svg" alt=""><div><small>BARRACUDA BITS</small><h1>Aquarium</h1></div><b>'+t('Bildschirmschoner','Screensaver')+'</b></header>'+
@@ -98,6 +99,7 @@ if(modeName==='settings'){
     else if(btn.id==='all')draft.spots=defaults.spots.filter(i=>aquariumWorld.availableHabitats[i]||draft.spots.includes(i));
     else if(btn.id==='single')draft.spots=checkedSpots().slice(0,1).concat(draft.spots.filter(i=>!aquariumWorld.availableHabitats[i]));
     else if(btn.id==='reset')Object.assign(draft,structuredClone(defaults));
+    else if(btn.id==='updates')return send('updates');
     else if(btn.id==='cancel')return send('exit');
     else if(btn.id==='save'){
       try{localStorage.setItem(keyName,JSON.stringify(draft));send('saved')}

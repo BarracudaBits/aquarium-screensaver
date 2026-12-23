@@ -1,10 +1,11 @@
 [Setup]
 AppId=BarracudaBits.Aquarium
-AppName=Barracuda Bits Aquarium
-AppVersion=1.1.0
+AppName=Aquarium
+AppVersion={#AppVer}
 AppPublisher=Barracuda Bits
 AppPublisherURL=https://barracudabits.de/aquarium
-VersionInfoVersion=1.1.0.0
+VersionInfoVersion={#AppBuild}
+VersionInfoProductTextVersion={#AppVer}
 DefaultDirName={autopf}\Barracuda Bits\Aquarium
 DisableDirPage=yes
 UsePreviousAppDir=no
@@ -13,10 +14,10 @@ PrivilegesRequired=admin
 ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0.19041
-UninstallDisplayIcon={app}\BarracudaBitsAquarium.exe
+UninstallDisplayIcon={app}\Aquarium.exe
 SetupIconFile=native\Aquarium.ico
 OutputDir=dist
-OutputBaseFilename=BarracudaBitsAquarium-Setup-1.1.0-x64
+OutputBaseFilename=BarracudaBitsAquarium-Setup-{#AppVer}-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -39,18 +40,35 @@ de.Notice=Das Setup installiert das Desktop-Aquarium und einen Windows-Bildschir
 
 [Files]
 Source: ".build\bootstrap.exe"; Flags: dontcopy
-Source: ".build\release\BarracudaBitsAquarium.scr"; DestDir: "{sys}"; Flags: ignoreversion
+Source: ".build\release\Aquarium.scr"; DestDir: "{sys}"; DestName: "BarracudaBitsAquarium.scr"; Flags: ignoreversion
 Source: ".build\release\*"; Excludes: "*.scr"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
+[InstallDelete]
+Type: files; Name: "{app}\BarracudaBitsAquarium.exe"
+Type: files; Name: "{autoprograms}\Barracuda Bits\Desktop Aquarium.lnk"
+
 [Icons]
-Name: "{autoprograms}\Barracuda Bits\Desktop Aquarium"; Filename: "{app}\BarracudaBitsAquarium.exe"
-Name: "{autoprograms}\Barracuda Bits\{cm:Settings}"; Filename: "{app}\BarracudaBitsAquarium.exe"; Parameters: "/c"
+Name: "{autoprograms}\Barracuda Bits\Aquarium"; Filename: "{app}\Aquarium.exe"
+Name: "{autoprograms}\Barracuda Bits\{cm:Settings}"; Filename: "{app}\Aquarium.exe"; Parameters: "/c"
 
 [Run]
 Filename: "{sys}\control.exe"; Parameters: "desk.cpl,,1"; Description: "{cm:Select}"; Flags: postinstall nowait skipifsilent runasoriginaluser
-Filename: "{app}\BarracudaBitsAquarium.exe"; Description: "Desktop Aquarium"; Flags: postinstall nowait skipifsilent unchecked runasoriginaluser
+Filename: "{app}\Aquarium.exe"; Description: "Aquarium"; Flags: postinstall nowait skipifsilent unchecked runasoriginaluser
+
+Filename: "{app}\Aquarium.exe"; Flags: nowait runasoriginaluser; Check: RestartDesktop
+Filename: "{app}\Aquarium.exe"; Parameters: "/c"; Flags: nowait runasoriginaluser; Check: RestartSettings
 
 [Code]
+function RestartDesktop: Boolean;
+begin
+  Result := ExpandConstant('{param:AQUARIUMUPDATE|}') = 'desktop';
+end;
+
+function RestartSettings: Boolean;
+begin
+  Result := ExpandConstant('{param:AQUARIUMUPDATE|}') = 'settings';
+end;
+
 procedure InitializeWizard;
 begin
   WizardForm.WelcomeLabel2.Caption := CustomMessage('Notice');

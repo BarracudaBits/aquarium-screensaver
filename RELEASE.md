@@ -1,3 +1,7 @@
+## Windows installer refresh
+
+The Windows app is now called **Aquarium** and uses an angelfish icon. If you already have the original 1.1.0, run the refreshed installer once to enable updates. After that, opening the installed app or its settings checks GitHub for updates. To check manually, open **Aquarium settings → Display → Check for updates**. Confirm the download to install it. Your gallery and preferences carry over.
+
 ## What's new
 
 - Seahorses grip a mangrove root or a swaying seagrass blade. Their curled tails stay attached as the current changes.
@@ -15,4 +19,4 @@
 
 Windows requires version 2004 or later, .NET Framework 4.8 and WebView2 Evergreen. The installer can fetch WebView2. The Windows binaries are unsigned. The Linux package uses GTK 3 and WebKitGTK 4.1.
 
-[SHA-256 checksums for all three downloads](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/SHA256SUMS.txt) · [Installation guide](https://github.com/BarracudaBits/aquarium-screensaver/blob/v1.1.0/README.md#installation)
+[SHA-256 checksums for all three downloads](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/SHA256SUMS.txt) · [Installation guide](https://github.com/BarracudaBits/aquarium-screensaver/blob/main/README.md#installation)

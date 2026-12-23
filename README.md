@@ -73,14 +73,16 @@ The tour also visits the [coral reef](docs/habitat-0.jpg), mangroves, an underwa
 1. Download the [Windows installer](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/BarracudaBitsAquarium-Setup-1.1.0-x64.exe) and open it.
 2. Run setup with administrator rights. If required, setup downloads the Microsoft WebView2 Evergreen Runtime.
 3. Open **Screen Saver Settings** from the last setup page or search Windows for **Change screen saver**.
-4. Select **Barracuda Bits Aquarium**, choose **Settings**, then **Preview**. Set your wait time and sign-in preference in Windows and select **Apply**.
-5. For interactive use, open **Barracuda Bits → Desktop Aquarium** in the Start menu.
+4. Select **Aquarium**, choose **Settings**, then **Preview**. Set your wait time and sign-in preference in Windows and select **Apply**.
+5. For interactive use, open **Barracuda Bits → Aquarium** in the Start menu.
+
+**Windows updates** · If you installed the original 1.1.0, run the refreshed 1.1.0 installer once to enable update checks. Open **Aquarium** from Start to check for a newer stable Windows package. The installed app checks GitHub once a day after a successful check. You can also use **Aquarium settings → Display → Check for updates**. Confirm to download the installer and approve the Windows prompt. Setup reopens the aquarium or settings after installation. Preview, screen saver and portable sessions work offline. The portable build uses `Aquarium.exe` and `Aquarium.scr`.
 
 **Requirements** · Windows 10 version 2004 (build 19041) or later, or Windows 11, x64, .NET Framework 4.8 and [WebView2 Evergreen](https://developer.microsoft.com/microsoft-edge/webview2/). Use a current runtime. The application and installer are unsigned. The build writes SHA-256 checksums to `dist/SHA256SUMS.txt`.
 
-**Portable** · Extract the [portable ZIP](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/BarracudaBitsAquarium-Portable-1.1.0-x64.zip) into one folder and open `BarracudaBitsAquarium.exe`. To test the screensaver, run `.\BarracudaBitsAquarium.scr /s` in PowerShell. Use `/c` to configure it. Keep the launcher and its neighboring files together. Use Setup for Windows integration.
+**Portable** · Extract the [portable ZIP](https://github.com/BarracudaBits/aquarium-screensaver/releases/download/v1.1.0/BarracudaBitsAquarium-Portable-1.1.0-x64.zip) into one folder and open `Aquarium.exe`. To test the screensaver, run `.\Aquarium.scr /s` in PowerShell. Use `/c` to configure it. Keep the launcher and its neighboring files together. Use Setup for Windows integration.
 
-**Uninstall** · Select a different screen saver or **None** in Windows, then remove Barracuda Bits Aquarium from Installed apps. Personal data stays in your profile.
+**Uninstall** · Select a different screen saver or **None** in Windows, then remove Aquarium from Installed apps. Personal data stays in your profile.
 
 ### Linux
 

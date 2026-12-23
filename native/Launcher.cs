@@ -13,10 +13,10 @@ internal static class Launcher
         if (cmd == null) return;
         if(cmd.Mode=="saver")Arguments.TraceSaver("SCR /s");
         var app = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-            "Barracuda Bits", "Aquarium", "BarracudaBitsAquarium.exe");
+            "Barracuda Bits", "Aquarium", "Aquarium.exe");
         // The extracted portable edition has its own adjacent copy.
         if (!String.Equals(Application.StartupPath, Environment.SystemDirectory, StringComparison.OrdinalIgnoreCase))
-            app = Path.Combine(Application.StartupPath, "BarracudaBitsAquarium.exe");
+            app = Path.Combine(Application.StartupPath, "Aquarium.exe");
         string option = cmd.Mode == "preview" ? "/p " + cmd.Owner.ToInt64() :
                         cmd.Mode == "settings" ? "/c " + cmd.Owner.ToInt64() : "/s";
         try {
@@ -28,7 +28,7 @@ internal static class Launcher
             }
         } catch (Exception ex) {
             Arguments.TraceSaver("Launcher: "+ex.Message);
-            if (cmd.Mode == "settings") MessageBox.Show(ex.Message, "Barracuda Bits Aquarium");
+            if (cmd.Mode == "settings") MessageBox.Show(ex.Message, "Aquarium");
         }
     }
 }

@@ -33,6 +33,8 @@ internal class Aquarium : ApplicationContext
     const string Site = "https://aquarium.example/";
     InputInfo last = new InputInfo { size = 8 };
     bool exiting, htmlFullscreen, inputArmed;
+    bool installed, reportUpdateCheck;
+    System.Threading.CancellationTokenSource update;
     int ready;
     Rectangle windowed;
     FormWindowState previousState;
@@ -60,7 +62,7 @@ internal class Aquarium : ApplicationContext
         monitors.Sort((a,b) => b.Primary.CompareTo(a.Primary));
         for (int i = 0; i < (saver ? monitors.Count : 1); i++) {
             var form = new Form {
-                Text = "Barracuda Bits Aquarium" + (settings ? (lang=="de" ? " · Einstellungen" : " · Settings") : ""),
+                Text = "Aquarium" + (settings ? (lang=="de" ? " · Einstellungen" : " · Settings") : ""),
                 Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath),
                 BackColor = Color.FromArgb(4,19,36), StartPosition = FormStartPosition.Manual,
                 ShowInTaskbar = !preview && !saver, TopMost = saver,
@@ -210,7 +212,9 @@ internal class Aquarium : ApplicationContext
                     if(f.ProcessFailedKind==CoreWebView2ProcessFailedKind.RenderProcessExited ||
                        f.ProcessFailedKind==CoreWebView2ProcessFailedKind.BrowserProcessExited) Failure("WebView2: "+f.ProcessFailedKind);
                 };
-                core.Navigate(Site+"index.html?mode="+command.Mode+"&lang="+lang+"&screen="+i+"&start="+epoch);
+                installed = !saver && !preview && Updates.Installed(root);
+                core.Navigate(Site+"index.html?mode="+command.Mode+"&lang="+lang+"&screen="+i+"&start="+epoch+
+                    (installed ? "&windowsUpdates=1" : ""));
             }
         } catch(Exception ex) { if(!exiting) Failure(ex.Message+" (0x"+ex.HResult.ToString("X8")+")"); }
     }
@@ -221,14 +225,71 @@ internal class Aquarium : ApplicationContext
         string msg=e.TryGetWebMessageAsString();
         if(msg=="ready"){
             ready++;
+            if(ready==1 && installed) CheckUpdates(false);
             if(saver)Arguments.TraceSaver("Rendered "+ready+"/"+views.Count+" after "+startup.ElapsedMilliseconds+" ms");
         }
+        if(msg=="updates" && installed && settings) CheckUpdates(true);
         if(saver&&msg=="exit")Arguments.TraceSaver("Web input requested exit");
         if(saver && msg=="saver-pointer" && inputArmed)Stop();
         if(msg=="exit" || msg=="saved") Stop();
         if(msg.StartsWith("error:") && ready==0) Failure(msg.Substring(6));
         if(msg=="fullscreen" && command.Mode=="desktop") ToggleFullscreen();
     }
+    string Local(string de, string en) { return lang=="de" ? de : en; }
+
+    async void CheckUpdates(bool manual)
+    {
+        if(exiting)return;
+        if(update!=null){if(manual)reportUpdateCheck=true;return;}
+        reportUpdateCheck=manual;
+        var job = new System.Threading.CancellationTokenSource();
+        update=job;
+        Form progressWindow=null;
+        try {
+            if(!manual && !Updates.Due())return;
+            job.CancelAfter(TimeSpan.FromSeconds(18));
+            var package=await Updates.Check(job.Token);
+            if(exiting)return;
+            Updates.MarkChecked();
+            if(package==null) {
+                if(reportUpdateCheck)MessageBox.Show(windows[0],Local("Aquarium ist aktuell.","Aquarium is up to date.")+
+                    " ("+Updates.Current+")","Aquarium");
+                return;
+            }
+            job.CancelAfter(System.Threading.Timeout.Infinite);
+            var prompt=String.Format(Local("Aquarium {0} ist verfügbar. Jetzt herunterladen und installieren?",
+                "Aquarium {0} is available. Download and install it now?"),package.Version.ToString(3));
+            if(settings)prompt+="\n\n"+Local("Beim Update werden ungespeicherte Einstellungen verworfen.",
+                "Updating will discard unsaved settings.");
+            if(MessageBox.Show(windows[0],prompt,"Aquarium",MessageBoxButtons.YesNo,
+                MessageBoxIcon.Information,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+            var bar=new ProgressBar { Dock=DockStyle.Top, Height=22 };
+            progressWindow=new Form { Text=Local("Update wird geladen","Downloading update")+" · Aquarium",
+                FormBorderStyle=FormBorderStyle.FixedDialog, StartPosition=FormStartPosition.CenterParent,
+                ShowInTaskbar=false, MaximizeBox=false, MinimizeBox=false, ClientSize=new Size(340,22) };
+            progressWindow.Controls.Add(bar);
+            progressWindow.FormClosing+=delegate { job.Cancel(); };
+            progressWindow.Show(windows[0]);
+            job.CancelAfter(TimeSpan.FromMinutes(8));
+            await Updates.Install(package, settings, new Progress<int>(p=>{if(!bar.IsDisposed)bar.Value=p;}), job.Token);
+            if(!exiting)Stop();
+        } catch(OperationCanceledException) {
+            if(!exiting && reportUpdateCheck && progressWindow==null)MessageBox.Show(windows[0],
+                Local("GitHub antwortet nicht. Bitte später erneut prüfen.","GitHub did not respond. Please try again later."),"Aquarium");
+            else if(!exiting && progressWindow!=null && progressWindow.Visible)MessageBox.Show(windows[0],
+                Local("Zeitüberschreitung beim Download.","The download timed out."),"Aquarium");
+        } catch(System.ComponentModel.Win32Exception e) {
+            if(!exiting && e.NativeErrorCode!=1223)MessageBox.Show(windows[0],e.Message,"Aquarium");
+        } catch(Exception) {
+            if(!exiting && (reportUpdateCheck || progressWindow!=null))MessageBox.Show(windows[0],
+                Local("Das Update konnte nicht abgerufen oder geprüft werden. Bitte später erneut versuchen.",
+                      "The update could not be retrieved or verified. Please try again later."),"Aquarium");
+        } finally {
+            if(progressWindow!=null)progressWindow.Dispose();
+            update=null;job.Dispose();
+        }
+    }
+
     void ToggleFullscreen()
     {
         var f=windows[0];
@@ -249,6 +310,7 @@ internal class Aquarium : ApplicationContext
     {
         if(exiting)return;
         exiting=true;
+        if(update!=null)update.Cancel();
         if(saver&&failure!=null)Arguments.TraceSaver("Failure: "+failure);
         timer.Stop();
         if(saver) Cursor.Show();
@@ -266,7 +328,7 @@ internal class Aquarium : ApplicationContext
                     Directory.CreateDirectory(folder);
                     File.WriteAllText(Path.Combine(folder,"last-error.txt"),DateTimeOffset.Now.ToString("o")+" "+command.Mode+Environment.NewLine+failure);
                 } catch(IOException) {} catch(UnauthorizedAccessException) {}
-                if(!saver&&!preview)MessageBox.Show(failure,"Barracuda Bits Aquarium",MessageBoxButtons.OK,MessageBoxIcon.Error);
+                if(!saver&&!preview)MessageBox.Show(failure,"Aquarium",MessageBoxButtons.OK,MessageBoxIcon.Error);
             }
             timer.Dispose(); ExitThread();
         };

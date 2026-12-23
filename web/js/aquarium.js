@@ -546,7 +546,7 @@
   function backdrop(){
     grass=[];polyps=[];floorSites=[];shelterSites=[];deposits=[];
     flowSites=[];
-    meadow=place===9?{rear:[],middle:[]}:null;
+    meadow=place===9?{rear:[],middle:[],animalUnit:unit}:null;
     mode=lightNow();
     audio.scene(place,mode);
     const rand=random(456+place);
@@ -720,21 +720,32 @@
     if(place===2)spongeLedges(f,w,unit,x=>aquariumReef.edgeHeight(surface,x));
     const walker=aquariumReef.ledges[place]?.find(([id])=>id===17||id===20);
     const walkingLane=walker?aquariumReef.bankInset(walker[1],unit):15.75*unit;
+    const crossesStar=aquariumReef.starPatch(place,surface,w,unit);
     if(![2,5,7].includes(place))for(let i=0;i<50;i++){
-      const pos=rand(),x=pos*w,depth=rand()**2;
-      const inset=(2+25*depth)*unit;
-      const y=aquariumReef.edgeHeight(surface,x)+inset;
+      const pos=rand(),depth=rand()**2;
+      const depthInset=(2+25*depth)*unit,near=depthInset>walkingLane;
       const len=(24+rand()*96)*unit*(.45+.55*Math.abs(Math.sin(pos*13+place)));
-      const blades=new Path2D();
+      const lengths=Array.from({length:5},()=>len*rand());
+      const edgeAt=x=>aquariumReef.edgeHeight(surface,x);
+      // Put near roots below the downhill feet over the width of the crab.
+      const rootAt=x=>depthInset+(walker&&near?
+        aquariumReef.edgeRange(surface,x-48*unit,x+48*unit).max+24*unit:edgeAt(x));
+      const fits=x=>{
+        const y=rootAt(x);
+        return lengths.every((l,j)=>!crossesStar(x,y,Math.max(Math.abs(l*(j-2)*.23),20*unit)+.65*l,l+2*unit));
+      };
+      const x=aquariumReef.plantSite(pos*w,w,12*unit,i,fits),edge=edgeAt(x),y=rootAt(x);
+      const extension=y-edge-depthInset,blades=new Path2D();
       for(let j=-2;j<3;j++){
-        const l=len*rand(),dx=l*j*.23;
+        const l=lengths[j+2],dx=l*j*.23,height=l+extension;
         const root=j*1.35*unit,half=(1.15+.18*Math.abs(j))*unit;
+        // Extend the leaf down to its root while keeping its original canopy.
         blades.moveTo(root-half,0);
-        blades.quadraticCurveTo(root-16*unit,-l*.48,dx,-l);
-        blades.quadraticCurveTo(root-3*unit,-l*.42,root+half,0);
+        blades.quadraticCurveTo(root-16*unit,-height*.48,dx,-height);
+        blades.quadraticCurveTo(root-3*unit,-height*.42,root+half,0);
         blades.quadraticCurveTo(root,1.8*unit,root-half,0);
       }
-      grass.push({x,y,inset,len,near:inset>walkingLane,blades,color:i%2?'#031527':'#075064'});
+      grass.push({x,y,inset:y-edge,len:len+extension,near,blades,color:i%2?'#031527':'#075064'});
     }
     grass.sort((a,b)=>a.inset-b.inset);
     return surface;

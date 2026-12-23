@@ -2,11 +2,11 @@ using System;
 using System.Globalization;
 using System.Reflection;
 using System.IO;
-[assembly: AssemblyTitle("Barracuda Bits Aquarium")]
-[assembly: AssemblyProduct("Barracuda Bits Aquarium")]
+[assembly: AssemblyTitle("Aquarium")]
+[assembly: AssemblyProduct("Aquarium")]
 [assembly: AssemblyCompany("Barracuda Bits")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.0.1")]
+[assembly: AssemblyFileVersion("1.1.0.1")]
 [assembly: AssemblyInformationalVersion("1.1.0")]
 
 internal class Arguments

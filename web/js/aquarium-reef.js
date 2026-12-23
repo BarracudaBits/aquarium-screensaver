@@ -127,6 +127,39 @@ const aquariumReef=(()=>{
     }
   }
   const bankInset=(origin,u)=>(5+5*cos(origin*37)**2)*u;
+  const floorTravel=(w,u)=>Math.min(.096*w,52*u);
+  // Sample the painted bank, including every corner between the two endpoints.
+  function edgeRange(edge,left,right){
+    const a=edgeHeight(edge,left),b=edgeHeight(edge,right);
+    let min=Math.min(a,b),max=Math.max(a,b);
+    for(let i=0;i<edge.length;i+=2){
+      if(edge[i]>right)break;
+      if(edge[i]>left){min=Math.min(min,edge[i+1]);max=Math.max(max,edge[i+1])}
+    }
+    return {min,max};
+  }
+  function starPatch(place,edge,w,u){
+    const star=ledges[place]?.find(([id])=>id===18);
+    if(!star)return ()=>false;
+    const home=star[1]*w,travel=floorTravel(w,u),arm=38*u;
+    const left=home-travel,right=home+travel,bank=edgeRange(edge,left,right);
+    const foot=bankInset(star[1],u);
+    return (x,y,reach,height)=>x+reach>=left-arm&&x-reach<=right+arm&&
+      y>=bank.min+foot-arm&&y-height<=bank.max+foot+arm;
+  }
+  // Move an entire tuft along its own bank. A staggered search avoids stacking
+  // displaced plants at the same two edges of the sea star's path.
+  function plantSite(x,w,step,seed,fits){
+    if(fits(x))return x;
+    const stride=step*(.86+.28*Math.abs(sin(seed*8.13))),dir=Math.floor(seed)%2?1:-1;
+    for(let d=stride;d<w+stride;d+=stride){
+      for(const sign of [dir,-dir]){
+        const candidate=Math.max(0,Math.min(w,x+sign*d));
+        if(fits(candidate))return candidate;
+      }
+    }
+    return x;
+  }
   function footHeight(a,x,ground,u){
     // Use the rendered bank at the animal's feet, a little inside the edge.
     const inset=bankInset(a.origin,u),bed=edgeHeight(ground,x)+inset;
@@ -202,7 +235,7 @@ const aquariumReef=(()=>{
     a.behaviour=a.hide>.58&&[17,19,20,21].includes(a.id)?'hide':'explore';
     if(a.id!==17&&a.id!==20)a.phase+=dt*(a.id===18?.15:a.id===21?.7:2.6);
     const s=a.id===18?.009:.093,walk=sin(t*s+a.offset),dir=home<.5?1:-1;
-    const offset=Math.min(.096,52*unit/w);
+    const offset=floorTravel(w,unit)/w;
     if(a.id!==17&&a.id!==20)a.x=home+offset*walk;
     a.y=-11*k/h;
     if(a.id===17||a.id===20){
@@ -360,6 +393,7 @@ const aquariumReef=(()=>{
     if(place===9){
       const rear=[0,.66*h,.32*w,.71*h,.67*w,.65*h,w,.68*h];
       const sand=[0,.74*h,.34*w,.77*h,.79*w,.71*h,w,.73*h];
+      const crossesStar=meadow?starPatch(place,sand,w,meadow.animalUnit):()=>false;
       const rearGrass=meadow?.rear??[],midGrass=meadow?.middle??[];
       for(let i=0;i<240;i++){
         const x=w*rand(),y=edgeHeight(rear,x);
@@ -401,19 +435,33 @@ const aquariumReef=(()=>{
         patches.push({x,y,depth,len:(20+53*rand())*u*(.65+.65*depth),count:5+Math.floor(rand()*9),lean:(rand()-.38)*.7});
       }
       patches.sort((a,b)=>a.y-b.y);
-      for(const {x,y,depth,len,count,lean} of patches){
+      for(const patch of patches){
+        const {len,count,lean}=patch;
+        let {x,y,depth}=patch;
         const leaves=[];
-        g.fillStyle=night?'#123e4d59':'#528c764b';
-        g.beginPath();g.ellipse(x,y,len*.36,2.4*u,0,0,2*PI);g.fill();
         for(let j=0;j<count;j++){
-          const side=j/(count-1)-.5,base=x+side*len*.83;
-          const foot=y+u*(2.5*sin(j*2.7)+3*side);
+          const side=j/(count-1)-.5;
           const height=(.43+.58*rand())*len;
-          leaves.push({x:base,y:foot,height,width:2*u,lean:height*(side*.64+lean),
-            flex:1+.16*sin(j*2.1),color:['#19695e','#227d6d','#448f6d'][j%3]});
+          leaves.push({x:side*len*.83,y:u*(2.5*sin(j*2.7)+3*side),height,width:2*u,
+            lean:height*(side*.64+lean),flex:1+.16*sin(j*2.1),color:['#19695e','#227d6d','#448f6d'][j%3]});
         }
+        const bedAt=(px,d)=>{const edge=edgeHeight(sand,px);return edge+d*(h-edge)};
+        const fits=(px,d)=>sandGap(px/w,d)>=.014&&!leaves.some(b=>
+          crossesStar(px+b.x,bedAt(px,d)+b.y,b.width+Math.abs(b.lean)+b.height*.5,b.height));
+        if(!fits(x,depth)){
+          // Keep the patch on grass-bearing sand, preferably in the same column.
+          const nearer=[.12,-.12,.25,-.25,.38,-.38].map(offset=>depth+offset)
+            .find(d=>d>=0&&d<=.86&&fits(x,d));
+          if(nearer!==undefined)depth=nearer;
+          else x=plantSite(x,w,13*u,patch.x,px=>fits(px,depth));
+          y=bedAt(x,depth);
+        }
+        for(const leaf of leaves){leaf.x+=x;leaf.y+=y}
+        g.fillStyle=night?'#123e4d59':'#528c764b';
+        g.beginPath();g.ellipse(x,y,Math.max(2*u,len*.365),2.4*u,0,0,2*PI);g.fill();
         midGrass.push({pos:x/w,depth,leaves});
       }
+      midGrass.sort((a,b)=>a.leaves[0].y-b.leaves[0].y);
       if(!meadow)drawMeadowGrass(g,midGrass,0,0);
       if(g===f)blades(g,w,h,0,0,poly,0);
       return sand;
@@ -481,5 +529,5 @@ const aquariumReef=(()=>{
     }
     return scree;
   }
-  return {landscape,edgeHeight,blades,drawMeadowGrass,entries,ledges,build,walk,holdSeahorse,bankInset,footHeight,refuge,shadow};
+  return {landscape,edgeHeight,edgeRange,starPatch,plantSite,blades,drawMeadowGrass,entries,ledges,build,walk,holdSeahorse,bankInset,footHeight,refuge,shadow};
 })();
